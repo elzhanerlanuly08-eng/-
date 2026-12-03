@@ -1,0 +1,3158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quizizz Blue — Дене тәрбиесі және спорт физиологиясы</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Tone.js для легких звуковых эффектов без внешних файлов -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            royal: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+              950: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #1e3a8a 0%, #0f172a 55%, #090d16 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Стеклянные карточки в глубоких синих тонах */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(96, 165, 250, 0.18);
+      box-shadow: 0 20px 45px -15px rgba(2, 6, 23, 0.75);
+    }
+
+    .mode-card {
+      background: linear-gradient(145deg, rgba(30, 58, 138, 0.45), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mode-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 14px 30px -8px rgba(37, 99, 235, 0.45);
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.55), rgba(15, 23, 42, 0.9));
+    }
+
+    .mode-card:active {
+      transform: scale(0.98);
+    }
+
+    /* Карточки вариантов в стиле Quizizz с 3D-бортиком */
+    .option-btn {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.65);
+      user-select: none;
+    }
+
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+    }
+
+    .option-btn:not(:disabled):active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.65);
+    }
+
+    /* Оттенки синего/индиго/голубого/бирюзового для вариантов Quizizz */
+    .opt-theme-0 {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      border: 1px solid #3b82f6;
+    }
+    .opt-theme-1 {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      border: 1px solid #38bdf8;
+    }
+    .opt-theme-2 {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      border: 1px solid #2dd4bf;
+    }
+    .opt-theme-3 {
+      background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%);
+      border: 1px solid #818cf8;
+    }
+    .opt-theme-4 {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border: 1px solid #60a5fa;
+    }
+
+    /* Состояния после ответа */
+    .opt-correct {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+      border: 2px solid #34d399 !important;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.5) !important;
+      transform: scale(1.01);
+    }
+
+    .opt-wrong {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+      border: 2px solid #f87171 !important;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.45) !important;
+      animation: shake 0.35s ease-in-out;
+    }
+
+    .opt-dimmed {
+      opacity: 0.45;
+      filter: grayscale(25%);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    /* Плавный свайп карточки вопроса */
+    #question-card-wrapper {
+      touch-action: pan-y;
+      will-change: transform, opacity;
+    }
+
+    /* Кастомный скроллбар */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(59, 130, 246, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(96, 165, 250, 0.8);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white flex flex-col">
+
+  <!-- Декоративное синее свечение на фоне -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -right-32 w-96 h-96 bg-sky-500/15 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-32 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Верхняя навигационная панель -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-blue-500/20">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="header-home-btn" onclick="goHome()" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-900/70 hover:bg-blue-800 border border-blue-400/30 text-blue-100 text-sm font-semibold transition active:scale-95">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>На главную</span>
+        </button>
+
+        <div id="brand-logo" onclick="goHome()" class="flex items-center gap-2.5 cursor-pointer group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-105 transition">
+            <span class="font-display font-extrabold text-white text-lg">Q</span>
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-base sm:text-lg tracking-tight text-white leading-none">Quizizz <span class="text-sky-400">Blue</span></h1>
+            <p class="text-[11px] text-blue-300/80 hidden sm:block">Дене тәрбиесі және спорт физиологиясы</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая часть шапки: счетчики в игре и кнопка звука -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="quiz-stats-pill" class="hidden items-center gap-2.5 bg-slate-900/90 border border-blue-500/30 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">
+          <span class="flex items-center gap-1 text-emerald-400" title="Правильные ответы">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span id="live-correct">0</span>
+          </span>
+          <span class="text-slate-600">|</span>
+          <span class="flex items-center gap-1 text-rose-400" title="Неправильные ответы">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            <span id="live-wrong">0</span>
+          </span>
+        </div>
+
+        <button id="sound-toggle-btn" onclick="toggleSound()" title="Включить / выключить звук" class="p-2.5 rounded-xl bg-slate-900/80 hover:bg-blue-900/60 border border-blue-500/25 text-sky-300 transition active:scale-95">
+          <svg id="sound-icon-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="sound-icon-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контейнер приложения -->
+  <main class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== 1. ГЛАВНАЯ СТРАНИЦА (МЕНЮ) ==================== -->
+    <section id="home-view" class="space-y-8 animate-fadeIn">
+      <!-- Приветственный баннер -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-64 h-64 bg-gradient-to-bl from-sky-400/20 to-transparent rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-sky-300 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+              Интерактивная подготовка к тестам
+            </div>
+            <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Дене тәрбиесі және спорт түрлерінің негіздерімен адам физиологиясы
+            </h2>
+            <p class="text-blue-200/85 text-sm sm:text-base leading-relaxed">
+              Выберите блок из 50 вопросов, пройдите всю базу подряд или проверьте свои знания в режиме случайного экзамена. Поддерживается управление свайпами на телефоне.
+            </p>
+          </div>
+
+          <div class="flex sm:flex-row md:flex-col gap-3 shrink-0">
+            <div class="bg-blue-950/80 border border-blue-400/25 rounded-2xl px-5 py-4 text-center min-w-[140px]">
+              <div id="total-questions-badge" class="font-display text-3xl sm:text-4xl font-extrabold text-sky-400">0</div>
+              <div class="text-xs text-blue-300 font-medium mt-1">вопросов в базе</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Специальные режимы: Экзамен и Все вопросы -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Режим Экзамен -->
+        <button onclick="startQuiz('exam')" class="mode-card rounded-3xl p-6 text-left flex items-start gap-4 group relative overflow-hidden">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/30 group-hover:scale-110 transition">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <h3 class="font-display text-xl font-bold text-white">Экзамен (50 случайных)</h3>
+              <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-sky-400/20 text-sky-300 border border-sky-400/30">Рандом</span>
+            </div>
+            <p class="text-sm text-blue-200/80">50 уникальных случайных вопросов из всей базы при каждом запуске.</p>
+          </div>
+        </button>
+
+        <!-- Режим Все вопросы подряд -->
+        <button onclick="startQuiz('all')" class="mode-card rounded-3xl p-6 text-left flex items-start gap-4 group relative overflow-hidden">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-700 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/30 group-hover:scale-110 transition">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <h3 class="font-display text-xl font-bold text-white">Все вопросы подряд</h3>
+              <span id="all-count-pill" class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-indigo-400/20 text-indigo-300 border border-indigo-400/30">Все</span>
+            </div>
+            <p class="text-sm text-blue-200/80">Полный марафон по всем вопросам от первого до самого последнего.</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Блоки по 50 вопросов -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-6 rounded-full bg-sky-400 inline-block"></span>
+            Блоки по 50 вопросов
+          </h3>
+          <span class="text-xs text-blue-300">Нажмите на блок для старта</span>
+        </div>
+
+        <div id="blocks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Генерируется динамически через JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ЭКРАН ПРОХОЖДЕНИЯ ТЕСТА ==================== -->
+    <section id="quiz-view" class="hidden space-y-5">
+      <!-- Верхняя панель прогресса -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div class="flex items-center gap-2">
+            <span id="quiz-mode-title" class="font-display font-bold text-sky-300">Режим</span>
+            <span class="text-slate-500">•</span>
+            <span class="text-blue-200 font-medium">Вопрос <strong id="current-q-num" class="text-white">1</strong> из <strong id="total-q-num" class="text-white">50</strong></span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-blue-300/80">
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+              Свайп влево / вправо
+            </span>
+            <button onclick="finishQuiz()" class="px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold transition active:scale-95">
+              Завершить тест
+            </button>
+          </div>
+        </div>
+
+        <!-- Прогресс-бар -->
+        <div class="w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-blue-500/20">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-300 transition-all duration-300 rounded-full" style="width: 2%"></div>
+        </div>
+      </div>
+
+      <!-- Карточка текущего вопроса (поддерживает Touch & Mouse свайпы) -->
+      <div id="question-card-wrapper" class="glass-panel rounded-3xl p-5 sm:p-8 relative overflow-hidden select-none">
+        <!-- Визуальные подсказки свайпа -->
+        <div id="swipe-hint-left" class="pointer-events-none opacity-0 transition-opacity absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-sky-500/90 text-white px-3 py-2 rounded-2xl font-bold text-xs shadow-lg">
+          Следующий →
+        </div>
+        <div id="swipe-hint-right" class="pointer-events-none opacity-0 transition-opacity absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-blue-600/90 text-white px-3 py-2 rounded-2xl font-bold text-xs shadow-lg">
+          ← Предыдущий
+        </div>
+
+        <!-- Номер в общей базе и статус -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span id="original-number-badge" class="px-3 py-1 rounded-lg bg-blue-950/90 border border-blue-400/25 text-xs font-semibold text-blue-300">
+            База №1
+          </span>
+          <span id="answer-status-badge" class="px-3 py-1 rounded-lg text-xs font-bold hidden"></span>
+        </div>
+
+        <!-- Текст вопроса на казахском языке -->
+        <h2 id="question-text" class="font-display text-lg sm:text-2xl font-bold text-white leading-snug mb-6">
+          Загрузка вопроса...
+        </h2>
+
+        <!-- Варианты ответов -->
+        <div id="options-container" class="grid grid-cols-1 gap-3.5">
+          <!-- Варианты генерируются динамически -->
+        </div>
+      </div>
+
+      <!-- Кнопки навигации под карточкой -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <button id="prev-btn" onclick="prevQuestion()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-slate-900/90 hover:bg-blue-950 border border-blue-500/30 text-blue-100 font-semibold text-sm transition disabled:opacity-40 disabled:pointer-events-none active:scale-95">
+          <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>Назад</span>
+        </button>
+
+        <!-- Быстрый переход по номерам вопросов -->
+        <button onclick="toggleNavigatorModal()" class="px-4 py-3.5 rounded-2xl bg-blue-950/80 hover:bg-blue-900 border border-blue-400/30 text-sky-300 font-semibold text-sm transition active:scale-95" title="Карта вопросов">
+          <span id="nav-grid-label">1 / 50</span>
+        </button>
+
+        <button id="next-btn" onclick="nextQuestion()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white font-bold text-sm shadow-lg shadow-blue-600/30 transition active:scale-95">
+          <span id="next-btn-text">Далее</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ЭКРАН РЕЗУЛЬТАТОВ ==================== -->
+    <section id="results-view" class="hidden space-y-6">
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-6 relative overflow-hidden">
+        <div class="space-y-2">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-bold uppercase tracking-wider">
+            Тест завершен
+          </span>
+          <h2 id="result-title" class="font-display text-2xl sm:text-4xl font-extrabold text-white">
+            Отличный результат!
+          </h2>
+          <p id="result-subtitle" class="text-blue-200/80 text-sm sm:text-base">
+            Статистика вашего прохождения
+          </p>
+        </div>
+
+        <!-- Круговая диаграмма процента -->
+        <div class="flex justify-center py-2">
+          <div class="relative w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(30, 58, 138, 0.5)" stroke-width="12" />
+              <circle id="result-circle" cx="60" cy="60" r="52" fill="none" stroke="url(#blueGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="326.72" class="transition-all duration-1000 ease-out" />
+              <defs>
+                <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#2563eb" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="result-percent" class="font-display text-3xl sm:text-4xl font-extrabold text-white">0%</span>
+              <span class="text-xs text-blue-300 font-medium">успешность</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Карточки статистики: Правильные, Неправильные, Пропущенные -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-xl mx-auto">
+          <div class="bg-emerald-950/50 border border-emerald-500/30 rounded-2xl p-4">
+            <div id="res-correct" class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-400">0</div>
+            <div class="text-xs sm:text-sm text-emerald-200/80 font-medium mt-1">Правильных</div>
+          </div>
+          <div class="bg-rose-950/50 border border-rose-500/30 rounded-2xl p-4">
+            <div id="res-wrong" class="font-display text-2xl sm:text-3xl font-extrabold text-rose-400">0</div>
+            <div class="text-xs sm:text-sm text-rose-200/80 font-medium mt-1">Неправильных</div>
+          </div>
+          <div class="bg-slate-900/70 border border-blue-400/25 rounded-2xl p-4">
+            <div id="res-skipped" class="font-display text-2xl sm:text-3xl font-extrabold text-sky-300">0</div>
+            <div class="text-xs sm:text-sm text-blue-200/80 font-medium mt-1">Пропущено</div>
+          </div>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
+          <button onclick="goHome()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white font-bold text-base shadow-xl shadow-blue-600/30 transition active:scale-95 flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span>Вернуться на главную страницу</span>
+          </button>
+
+          <button onclick="restartCurrentMode()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-slate-900/90 hover:bg-blue-950 border border-blue-400/30 text-blue-100 font-semibold text-base transition active:scale-95 flex items-center justify-center gap-2">
+            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Пройти заново</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Разбор ошибок -->
+      <div id="mistakes-section" class="glass-panel rounded-3xl p-6 sm:p-8 space-y-4 hidden">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-6 rounded-full bg-rose-500 inline-block"></span>
+            Разбор ошибок (<span id="mistakes-count">0</span>)
+          </h3>
+        </div>
+        <div id="mistakes-list" class="space-y-4">
+          <!-- Карточки ошибок -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Модальное окно быстрой навигации по вопросам -->
+  <div id="navigator-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-white">Навигация по вопросам</h3>
+        <button onclick="toggleNavigatorModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="flex items-center gap-4 text-xs text-blue-200">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Верно</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Ошибка</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-800 border border-blue-500/40 inline-block"></span> Не отвечен</span>
+      </div>
+      <div id="navigator-grid" class="grid grid-cols-5 sm:grid-cols-8 gap-2 overflow-y-auto pr-1 py-1">
+        <!-- Кнопки номеров -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ИСХОДНАЯ БАЗА ВСЕХ ВОПРОСОВ И ЛОГИКА ==================== -->
+  <script>
+    // Полный исходный текст теста из прикрепленного документа (первый вариант ????? всегда правильный)
+    const RAW_TEST_DATA = `
+#####       Дене тәрбиесі физиологиясы оқытады:
+?????       дене жаттығулары әсерлерін 
+?????       морфологиялық өзгерістерін
+?????       өсу мен дамуын
+?????       организмнің жетілуін
+?????       организмнің қалыптасуын
+#####       Адам физиология организмнің несін оқытады:
+?????       қызметін
+?????       құрылысын
+?????       дамуын 
+?????       жетілуін
+?????       қалыптасуын
+#####       Дене тәрбиесінің негізгі құралы:
+?????       дене жаттығулары
+?????       табиғи күштер
+?????       тәрбие шаралары
+?????       гигиеналық шаралар
+?????       моральдық шаралар
+#####       Дене тәрбиесінің мақсаттына қатысты дамыту:
+?????       функционалдық мүмкіндіктерін 
+?????       моральдық қасиеттерді
+?????       жігерлілікті
+?????       достықты 
+?????       жолдастықты 
+#####       Дене тәрбиесі дамытуды бірінші кезекте көздейді:
+?????       қимыл- қозғалысты
+?????       гигиенаны
+?????       жігерлілікті
+?????       педагогиканы
+?????       медицинаны
+#####       Дене тәрбиесі физиологиясы жетілдіруге бағытталған:
+?????       денсаулықты сақтауға
+?????       жігерін тәрбиелеуге
+?????       гигиеналық дағдыларды қалыптастыруға
+?????       білімділігін көтеруге
+?????       арнайы білімді көбейтуге
+#####       Дене тәрбиесі физиологиясы организмнің қызметін режімде зерттейді:
+?????       оңтайлы 
+?????       максимальды   
+?????       экстремальды
+?????       интегралды
+?????       минималды
+#####       Спорт физиологиясы организмнің қызметін режімде зерттейді:
+?????       максимальды  
+?????       минималды 
+?????       экстремальды
+?????       интегралды
+?????       пессималды
+#####       Дене тәрбиесінің сауықтыру әсерлері: 
+?????       залалды факторларға беріктігін жоғарылату    
+?????       қимыл анализаторының қалыптасуы    
+?????       өсуді жеделдету  
+?????       дене сапаларын дамыту 
+?????       дамуды жеделдету   
+#####       Дене тәрбиесінің зерттеу әдісі:
+?????       тәжірибе қою    
+?????       істен шығару
+?????       заттарды егу
+?????       мүшелерді тітіркендіру
+?????       сылып тастау
+#####       «Денсаулық» анықтамасы - Бүкіл дүниежүзілік денсаулық сақтау ұйымының:
+?????       дененің, психиканың, әлеуметтік жағдайдың толық сәттілігі      
+?????       адам өміршеңдігінің өлшемі
+?????       организм мен сыртқы орта араларындағы теңдік
+?????       организм резервтерінің сомасы
+?????       бұзылған функциялардың өтелуі
+#####       Саулық пен сырқаттық күйінің аралары:
+?????       үшінші    
+?????       бірінші
+?????       екінші 
+?????       төртінші 
+?????       бесінші
+#####       Адамның физиологиялық мұқтаждығын қанағаттандырушы негізгі әмбебап фактор:
+?????       қимыл- қозғалыс   
+?????       ас қорыту
+?????       денеден шығару
+?????       тыныс алу
+?????        жыныстық көбею
+#####       Қимыл қозғалысқа биологиялық мұқтаждық:
+?????       кинезофилия    
+?????       гипокинезия
+?????       гиперкинезия
+?????       гипотензия
+?????       гипертензия
+#####       Қимыл қозғалыс тапшылығы:
+?????       гипокинезия    
+?????       кинезофилия
+?????       гиперкинезия
+?????       гипотензия
+?????       гипертензия
+#####       Қимыл қозғалыстардың көп болуы:
+?????       гиперкинезия    
+?????       кинезофилия
+?????       гиперкинезия
+?????       гипотензия
+?????       гипертензия
+#####       Гипокинезия қандай күй:
+?????       сырқаттың алды   
+?????       сырқат
+?????       стресс 
+?????       адаптация 
+?????       денсаулық
+#####       Гиперкинезия қандай күй:
+?????       стресс   
+?????       сырқаттың  алды 
+?????       сырқат
+?????       адаптация
+?????       денсаулық
+#####       Денсаулыққа әсер етуші ерекше фактор:
+?????       әлеуметтік  
+?????       биологиялық
+?????       экономикалық
+?????        психикалық
+?????        физикалық
+#####       Машықтану негізінде жатқан жалпы биологиялық құбылыс:
+?????       адаптация  
+?????       активация
+?????       аккомодация
+?????       координация
+?????       инактивация
+#####       Машықтық зерттеледі кезінде:
+?????       тыныштық және жүктеме    
+?????       тыныштық 
+?????       жүктеме 
+?????       жұмысқа дейін
+?????       жұмыстан кейін
+#####       Жаттыққандық қасиет:
+?????       сапалық  
+?????       сандық 
+?????       психикалық 
+?????       эмоционалдық
+?????       әлеуметтік 
+#####       Вестибуляр рефлексінің денені ұстайтын қалпы:
+?????       тепе-теңдігі  
+?????       жатуы
+?????       отыруы
+?????       тұруы
+?????       жығылуы
+#####       Вестибулярлық сенсорлық жүйенің тітіркендіргіші:
+?????       дененің қимыл қозғалысы  
+?????       температура
+?????       қысым
+?????       ылғалдылық
+?????       химиялық
+#####       Статикалық жаттығу:
+?????       садақ ату    
+?????       шаңғымен жүгіру
+?????       велоайдаулар
+?????       бокс
+?????       күрес
+#####       Ситуациялық жаттығулар:
+?????       футбол    
+?????       шаңғымен жүгіру 
+?????       конькимен шапшаң жүгіру
+?????       велоспорт
+?????       секірулер
+#####       Циклдық  жаттығулар:
+?????       спорттық жүріс    
+?????       қылыштасу
+?????       батуттағы секірулер
+?????       суға секірулер
+?????       ядро итеру
+#####       Спорттық жүріс кезіндегі өкпе вентиляциясының мөлшері (л/мин):
+?????       70-80    
+?????       100-120
+?????       50-60
+?????       20-40
+?????       10-20
+#####       Түрлі дистанциялардағы жүрдек спортшының фиништегі жүрек соғысының жиілігі (рет/мин):
+?????       150-180    
+?????       200-220
+?????       100-120
+?????        90-100
+?????        80-90
+#####       100 м жүгірістердегі жалпы энергия шығыны (ккал):
+?????       50    
+?????       150
+?????       450
+?????       2500
+?????       4000
+#####       800 м жүгірістердегі жалпы энергия шығыны (ккал):
+?????       150    
+?????       100
+?????        50
+?????        450
+?????        500
+#####       5000 м жүгірістердегі жалпы знергия шығыны (ккал):
+?????       450    
+?????       150
+?????       50
+?????       400
+?????       500
+#####       Марафондық жүгірістердегі жалпы энергия шығыны (ккал):
+?????       2500    
+?????       500
+?????       400
+?????       150
+?????        50
+#####       Жарылысты жаттығулар:
+?????       секірулер    
+?????       жүгірістер
+?????       велоайдаулар
+?????       академиялық есу
+?????       жүзулер
+#####       Машықтанған стайерлер жүрек соғысының ырғағы:
+?????       брадикардия    
+?????       тахикардия
+?????       тахиаритмия
+?????       аритмия
+?????       экстрасистолия
+#####       5000 м жүгірістерде оттекке сұраныстың жалпы мөлшері (л):
+?????       80-90    
+?????       60-70
+?????       40-50
+?????       200-220
+?????       230-240
+#####       Орта және ұзын қашықтықтағы жүгірістерде қанның систолалық көлемі (мл):
+?????       180-200    
+?????       150-160
+?????       130-140
+?????       120-130
+?????       110-120
+#####       10000 м жүгірістердегі оттекке сұраныстың жалпы мөлшері (л):
+?????       100-130    
+?????       80-90
+?????       60-70
+?????       200-220
+?????       230-240
+#####       Орта және ұзын қашықтықтағы жүгірістерде қанның минөттік көлемі (л):
+?????       35-40    
+?????       25-30
+?????       15-20
+?????       10-15
+?????        5-10
+#####       Әлемдік жарыстарда шаңғышы ерлер жоғары жетістіктерге жетулері үшін оттекті тұтыну шегі (мл/мин/кг):
+?????       80    
+?????       70
+?????       60
+?????       50
+?????       40
+#####       Әлемдік жарыстарда шаңғышы әйелдер жоғары жетістіктерге жетулері үшін оттекті тұтыну шегі (мл/мин/кг):
+?????       70    
+?????       60
+?????       50
+?????       40
+?????       30
+#####       Сапаларын бағалайтын спорттық жаттығулар:
+?????       көркем гимнастика    
+?????       баскетбол
+?????       қылыштасу
+?????       күрес
+?????       бокс
+#####       25-50 м жүзушілердің жұмыс қуаты анаэробты:
+?????       максималды    
+?????       максималға жуық 
+?????       субмаксималды 
+?????       үлкен
+?????       шамалы
+#####       100, 200 және 400 м жүзушілердің жұмыс қуаты анаэробты:
+?????       субмаксималды     
+?????       максималды 
+?????       максималға жуық
+?????       үлкен 
+?????       шамалы 
+#####       1500 м жүзушілердің жұмыс қуаты аэробты:
+?????       үлкен     
+?????       шамалы 
+?????       максималды  
+?????       субмаксималды 
+?????       максималға жуық 
+#####       1500 м жүзушілердің жұмыс қуаты аэробты:
+?????       шамалы 
+?????       үлкен
+?????       максималды
+?????       максималға жуық 
+?????       субмаксималды
+#####       В.С.Фарфель бойынша қуат аймағы:
+?????       4    
+?????       3
+?????       2
+?????       5
+?????       1
+#####       Бірінші қуат аймағындағы жұмыс мерзімі (сек):
+?????       20  
+?????       45
+?????       30
+?????       40
+?????       50
+#####       Екінші қуат аймағындағы жұмыс мерзімі (мин):
+?????       3-5  
+?????       10-15
+?????       20-25
+?????       30-35
+?????       40-45
+#####       Үшінші қуат аймағындағы жұмыс мерзімі (мин):
+?????       20-30 мин
+?????       40-50
+?????       60-70
+?????       70-80
+?????       80-100
+#####       Сөре алдындағы күйдің түрлері:
+?????       3    
+?????       4
+?????       5
+?????       6
+?????       7
+#####       Сөре алдындағы күйді реттейтін жетекші әдіс:
+?????       разминка    
+?????       аутотренинг
+?????       массаж
+?????       ЛФК 
+?????       медитация
+#####       Жұмысқа төселуді тездететін организмнің қасиеті:
+?????       машықтық     
+?????       орындалушы жұмыс мінездемесі
+?????       адамның жеке қасиеті
+?????       организмнің сол сәттегі күйі
+?????       сылтаулар
+#####       Бұлшық еттер жиырылуын қозғап жіберетін ион:
+?????       кальций    
+?????       темір
+?????       мырыш
+?????       йод
+?????       фосфор
+#####       Миозин- АҰФ белсенділігін тежейтін химиялық зат:
+?????       тропонин    
+?????       серотонин
+?????       адреналин
+?????       ацетилхолин
+?????       брадикинин
+#####       Бұлшық еттің жиырылу механизімін түсіндіретін теория:
+?????       сырғанау    
+?????       қозғалу
+?????       тежелу
+?????       қозу
+?????       жиырылу
+#####       Статикалық жұмыс бұлшық еттердің жиырылу түрімен қамтамасыз етіледі:
+?????       изометриялық    
+?????       изотониялық
+?????       концентрикалық
+?????       эксцентрикалық
+?????       миометриялық
+#####       Динамикалық жұмыс бұлшық еттердің жиырылу түрімен қамтамасыз етіледі:
+?????       миометриялық    
+?????       изометриялық
+?????       эксцентрикалық
+?????       концентрикалық
+?????       дифференциалдық
+#####       Бұлшық еттердің анаэробтық энергетикалық жүйесі:
+?????       фосфагендік    
+?????       үшкарбондық
+?????       пировиноградтық
+?????       тотықтандырғыш
+?????       оттегілік
+#####       Бұлшық еттердің аэробтық энергетикалық жүйесі:
+?????       тотықтандырғыш    
+?????       фосфагендік
+?????       лактацидтық
+?????       үшкарбондық
+?????       пировиноградтық
+#####        АҰФ қышқылын ресинтездейтін бірінші энергия затт:
+?????       креатинфосфат    
+?????       фосфор қышқылы
+?????       сүт қышқылы
+?????       аденозиндифосфат
+?????       гликоген
+#####       АҰФ қышқылын ұзақ мерзім ресинтездейтін энергия заты:
+?????       гликоген    
+?????       креатинфосфат     
+?????       аденозиндифосфат
+?????       сүт қышқылы
+?????       фосфор қышқылы
+#####       Фофагендік энергетикалық жүйенің қуаты:
+?????       өте жоғары    
+?????       жоғары
+?????       орта
+?????       ортадан төмен
+?????       шамалы
+#####       Гликолиздық энергетикалық жүйенің қуаты:
+?????       жоғары     
+?????       өте жоғары
+?????       орта
+?????       ортадан төмен
+?????       шамалы
+#####       Оттегілік энергетикалық жүйенің қуаты:
+?????       шамалы    
+?????       өте жоғары
+?????       жоғары
+?????       орта
+?????       ортадан төмен
+#####       Оттегілік энергетикалық жүйенің сыйымдылығы:
+?????       өте жоғары    
+?????       жоғары  
+?????       орта
+?????       ортадан төмен 
+?????       шамалы
+#####       Фосфагендік энергетикалық жүйенің сыйымдылығы: 
+?????       шамалы    
+?????       өте жоғары
+?????       жоғары
+?????       орта
+?????       ортадан төмен
+#####       Миокардтың ең басты энергетикалық субстраты:
+?????       сүт қышқылы    
+?????       май қышқылы
+?????       глицерин
+?????       аминқышқылдары  
+?????       пировиноград қышқылы
+#####       Глюкозаның артығы зат түрінде қорға жиналады:
+?????       гликоген    
+?????       белоктар
+?????       липидтер
+?????       фосфолипидтер
+?????       майлар
+#####       Бұлшық еттердің күші, жиырылу шапшаңдығы және төзімділігі  ерекшелігіне тәуелді:
+?????       талшықтарының композициясына     
+?????       оттек пен көмірқышқыл газдары алмасуына
+?????       қанайналымына
+?????       гормондарға
+?????       зат алмасу метаболиттеріне
+#####       Ет талшықтарының  түрлері:
+?????       2    
+?????       1
+?????       3
+?????       4
+?????       5
+#####       Бұлшық еттің композициясы:
+?????       баяу және жылдам жиырылғыш талшықтардың проценттік қатынасы    
+?????       жылдам жиырылғыш талшықтардың абсолюттік саны
+?????       баяу жиырылғыш талшықтардың абсолюттік саны
+?????       синергистер және антагонистердің проценттік қатынасы 
+?????       июші және жазушылардың проценттік қатынасы
+#####       Күшті жетілдіруге арналған жаттығулар талшықтар қатынасын өзгертеді:
+?????       гликолиздық жылдам талшықтардың процентін көбейтеді, ал тотықтандырғыш - гликолиздық талшықтардың процентін азайтады    
+?????       баяу және жылдам талшықтар қатынасын өзгертеді 
+?????       баяу талшықтардың қатынасын өзгертеді
+?????       жылдам талшықтарды азайтады
+?????       баяу талшықтарды азайтады
+#####       Бұлшық еттер ширығуын реттейтін механизмдер:
+?????       3    
+?????       2
+?????       4
+?????       5
+?????       6
+#####       Бұлшық еттер гипертрофиясының түрлері:
+?????       2    
+?????       3
+?????       4
+?????       5
+?????       6
+#####       Максималды ерікті күш дәрежесі механизмдерге тәуелді:
+?????       жүйке- бұлшық ет     
+?????       жүйке- гуморальдық
+?????       жүйке- гормональдық
+?????       жүйкелік
+?????       гормональдық
+#####       Бұлшық еттердің саркоплазмалық гипертрофиясын қамтамасыз ететін жаттығулардың әдістері:
+?????       шамалы күші бар, ұзақ мерзімді, қайталанбалы    
+?????       үлкен қуатты, ұзақ, қайталанбалы
+?????       қысқа мерзімді, қайталанбалы
+?????       ұзақ мерзімді, қарқынды 
+?????       максималды, бір сәтті
+#####       Бұлшық еттердің миофибриллярлық гипертрофиясын қамтамасыз ететін жаттығулардың әдістері:
+?????       максимал күші бар, қысқа мерзімді, қайталанбалы    
+?????       шамалы қуатты, ұзақ мерзімді, қайталанбалы
+?????       қысқа мерзімді, қайталанбалы 
+?????       қарқынды, ұзақ мерзімді 
+?????       шамалы, бір сәтті
+#####       Спортшының ерікті максималды күші өлшенеді:
+?????       динамометриямен     
+?????       калориметриямен
+?????       термометриямен 
+?????       тензометриямен
+?????       спирометриямен
+#####       Спортшының энергия шығыны өлшенеді: 
+?????       калориметриямен    
+?????       динамометриямен
+?????       термометриямен
+?????       тензометриямен
+?????       спирометриямен
+#####       Спортшының дене температурасы өлшенеді:
+?????           термометриямен    
+?????       калориметриямен
+?????       динамометриямен
+?????       тензометриямен
+?????       спирометриямен
+#####       Спортшы бұлшық етінің қаттылығы өлшенеді:
+?????       тензометриямен  
+?????       динамометриямен
+?????       калориметриямен
+?????       термометриямен
+?????       спирометриямен
+#####       Спортшы өкпесінің тіршілік сыйымдылығы өлшенеді:
+?????       спирометриямен    
+?????       динамометриямен
+?????       термометриямен
+?????       калориметриямен
+?????       тензометриямен
+#####       Бұлшық ет күшінің орталық- жүйкелік механизмдері:
+?????       3    
+?????       2
+?????       1
+?????       4
+?????       5
+#####       Максималды ерікті күш факторына жатпайды:
+?????       ішкі бездер жағдайлары    
+?????       әрекет рычагтарының иіндері 
+?????       бұлшық еттің тыныштық ұзындығы
+?????       бұлшық ет кесіндісінің көлденеңі
+?????       бұлшық ет композициясы
+#####       Күш тапшылығы айырмашылығы:
+?????       еттің максималды күші мен максималды ерікті күшінің     
+?????       оттек сұранысы мен оны тұтынудың 
+?????       қорекке сұраныс пен оны қанағаттандырудың 
+?????       бастапқы және кейінгі ішкі секреция 
+?????       бастапқы және кейінгі өкпенің сыйымдылығының 
+#####       Бұлшық еттерді ерікті басқаруды жүйелі жасалған жаттығулар жетілдіре ме:
+?????       иә    
+?????       жоқ
+?????       иә- жоқ
+?????       сұрақ орынсыз
+?????       жауап жоқ
+#####       Жұлының қимылдатқыш мотонейрондары:
+?????       альфа    
+?????       бетта
+?????       гамма
+?????       дельта
+?????       тетта
+#####       Жұлынның қай мүйізінен қимылдатқыш жүйке талшықтары шығады:
+?????       алдыңғы    
+?????       артқы  
+?????       ганглийлерден 
+?????       торлардан 
+?????       бүйір
+#####       Қимыл актісін басқару деңгейлері:
+?????       5  
+?????       4
+?????       3
+?????       2
+?????       1
+#####       Функционалдық жүйені құрушы негізгі фактор:
+?????       пайдалы нәтиже    
+?????       программалау
+?????       шешім қабылдау
+?????       сенсорлық түзетулер
+?????       әрекет акцепторы
+#####       Ерікті қимылдар:
+?????       саналы     
+?????       пайымдаусыз
+?????       типтік
+?????       атиптік
+?????       инстинктивтік
+#####       Ерікті қимылдарды басқаруда басты рөлді атқарады:
+?????       ми қыртысы    
+?????       ортаңғы ми
+?????       аралық ми
+?????       сопақша ми
+?????       жұлын
+#####       Ерікті қимылдарды басқару принципі түзетулер:
+?????       сенсорлық 
+?????       вегетативтік
+?????       соматикалық
+?????       тура түзетулер
+?????       тура емес 
+#####       Бұлшық ет жүйесіндегі координацияның түрлері:
+?????       3    
+?????       2
+?????       4
+?????       1
+?????       5
+#####       Функционалдық жүйенің негізіндегі маңызды механизмдер:
+?????       4    
+?????       2
+?????       3
+?????       1
+?????       5
+#####       Қимыл дағдысының қалыптасу фазалары:
+?????       3    
+?????       2
+?????       1
+?????       4
+?????       5
+#####       Ұлпалардың оттекті сіңіруі айырмашылықпен анықталады:
+?????       артерио-веноздық    
+?????       артерио-капиллярлық
+?????       веноздық - капиллярлық 
+?????       вена- веноздық
+?????       артерио- артериялық
+#####       Жеңіл жұмыстағы газ алмасу өсімі (рет):
+?????       2-3    
+?????       4-5
+?????       6-7
+?????       8-9
+?????       10-11
+#####       Ауыр жұмыстағы газ алмасу өсімі (рет):
+?????       20-30    
+?????       40-50
+?????       60-70
+?????       80-90
+?????       100-120
+#####       Оттек қарызы қуатты жаттығуларда көп болады:
+?????       субмаксималды
+?????       максималды
+?????       максималға жуық
+?????       орта
+?????       шамалы
+#####       Оттек қарызы қайта қалпына келу кезеңіндегі организмнің оны  сіңіруі:
+?????       артық
+?????       тең
+?????       кем
+?????       төмен
+?????       өте төмен
+#####       Тұрақты жағдайда пайда болатын оттек қарызының мөлшері (л):
+?????       2-3
+?????       5-6
+?????       7-8
+?????       9-10
+?????       11-12
+#####       Ауыр циклдық жұмыстан кейін пайда болатын оттек қарызының мөлшері (л):
+?????       20-25
+?????       25-30
+?????       30-35
+?????       40-45 
+?????       45-50
+#####       Спорттың қандай түрінде гипобариялық гипоксия байқалады:
+?????       альпинизмде
+?????       жеңіл атлетикада
+?????       жүзуде
+?????       шаңғы жарысында
+?????       хоккейде
+#####       Өкпе вентиляциясының сандық көрсеткіші:
+?????       тыныстың минөттік көлемі
+?????       тыныстың жиілігі
+?????       тыныстың тереңдігі 
+?????       дем алудың көлемі
+?????       дем шығарудың көлемі
+#####       Ұлпалардың тыныштық күйде пайдаланатын оттектің көлемдік пайызы:
+?????        8
+?????       10
+?????       12
+?????       14
+?????       16
+#####       Ұлпалардың тыныштық күйде пайдаланатын оттектің коэффициенті (%):
+?????       30-40
+?????       20-30
+?????       10-20
+?????       5-10
+?????       1-5
+#####       Қызу бұлшық ет жұмысындағы оттекті пайдалану кооэффиценті (%):
+?????       50-60
+?????       40-50
+?????       30-40
+?????       20-10
+?????       5-10
+#####       Дене массасының неше процент суы кетсе организм ауыр жағдайға ұшырайды:
+?????       10
+?????       15
+?????       20
+?????       30
+?????       40
+#####       Ауыр спорттық жүктемедегі жалпы энергия шығыны (ккал):
+?????       5500-6000
+?????       4500-5000
+?????       3500-4000
+?????       2500-3000 
+?????       1500-2000
+#####       Спортшы денесінен бөлектенетін жылудың маңызды механизмі:
+?????       тердің булануы
+?????       жылудың сәулеленуі
+?????       жылудың өткізілуі
+?????       конвекция
+?????       кондукция
+#####       Дене жұмысына жаттықпаған ерлердің қанындағы эритроцидтердің саны (млн/ мм³):
+?????       4,5-5,0
+?????       4,0-4,5
+?????       3,0-3,5
+?????       2,0-2,5
+?????       1,0-1,5
+#####       Дене жұмысына жаттықпаған әйелдердің қанындағы эритроцидтердің саны (млн/ мм³):
+?????       4,0-4,5
+?????       4,0-5,5
+?????       3,0-3,5
+?????       2,0-2,5
+?????       1,0-1,5
+#####       Миогендік лейкоцитоздың лимфоцитарлық фазасындағы лейкоцидтердің саны (мың/мм³):
+?????       10-12
+?????       16-18
+?????       30-50
+?????       60-70
+?????       70-80
+#####       Миогендік лейкоцитоздың нейтрофилдік фазасындағы лейкоцидтердің саны (мың/мм³):
+?????       16-18
+?????       10-12
+?????       30-50
+?????       60-70
+?????       70-80
+#####       Миогендік лейкоцитоздың екінші нейтрофилдік фазасындағы лейкоцидтердің саны (мың/мм³):
+?????       30-50
+?????       60-70
+?????       70-80 
+?????       10-12
+?????       16-18
+#####       Тыныштық күйде қандағы сүт қышқылының концентрациясы (мг/%):
+?????       10-12
+?????       15-20 
+?????       25-30
+?????       30-35
+?????       40-45
+#####       Аэробтық қуат аймағындағы  қандағы сүт қышқылының концентрациясы (мг/%):
+?????       36-40
+?????       26-30
+?????       46-50
+?????       56-60
+?????       66-70
+#####       Анаэробты- аэробты қуат аймағындағы қандағы сүт қышқылының концентрациясы (мг/%):
+?????       57-100
+?????       100-120
+?????       120-140
+?????       140-150
+?????       150-160
+#####       Анаэробты қуат аймағындағы қандағы сүт қышқылының концентрациясы (мг/%):
+?????       100-120
+?????       130-140
+?????       150-160
+?????       160-170
+?????       170-180
+#####       Анаэробтық зат алмасу табалдырығының шекарасы (мг/%):
+?????       36
+?????       26
+?????       16
+?????       10
+?????       6
+#####       Циклдық спорт түрлеріне жаттыққан спортшылардың жүрек соғысының жиілігі (рет/мин):
+?????       60
+?????       70
+?????       80
+?????       90
+?????       100
+#####       Циклдық спорт түрлеріне жаттыққан спортшылардың жұмысқа төселу кезеңіндегі жүрек соғысының жиілігі (рет/мин):
+?????       200-220
+?????       180-200
+?????       160-180
+?????       140-160
+?????       120-130
+#####       Циклдық спорт түрлеріне жаттыққан спортшылардың жұмысқа төселгеннен кейінгі кезеңдегі жүрек соғысының жиілігі (рет/мин):
+?????       160-180
+?????       180-200
+?????       200-220
+?????       140-160
+?????       120-130
+#####       Қанның систолалық көлемі ерлерде тыныштық күйде (мл):
+?????       70-80
+?????       60-70
+?????       50-60 
+?????       40-50 
+?????       30-40
+#####       Жаттықпаған ерлер жұмысындағы қанның систолалық көлемі (мл):
+?????       100-150
+?????       150-200
+?????       200-250
+?????       250-300
+?????       300-350
+#####       Циклдық спорт түрлеріне жаттыққандардың систолалық көлемі (мл):
+?????       150-200
+?????       200-250
+?????       250-300
+?????       300-350
+?????       350-400
+#####       Тыныштық күйдегі қанның минөттік көлемі (л):
+?????       4-6
+?????       6-8
+?????       8-10
+?????       10-12
+?????       12-14
+#####       Жаттықпаған адамның жұмыс істеген кездегі қанының минөттік көлемі (л):
+?????       10-15
+?????       15-20
+?????       30-40
+?????       40-50
+?????       50-60
+#####       Машықтығы жоғары спортшының жұмыс істеген кездегі қанының минөттік көлемі (л):
+?????       20-35
+?????       40-45
+?????       50-55
+?????       60-65
+?????       70-75
+#####       Оттекті тұтыну шегі жаттықпаған адамдарда (л):
+?????       2,5-3,5
+?????       4,5-5,5
+?????       6,5-7,5
+?????       8,5-9,5
+?????       10,5-11,5
+#####       Циклдық спорт түрлеріне машықтанғандарда оттектің тұтыну шегі (л):
+?????       5,0-6,0
+?????       7,0-8,0
+?????       9,0-10,0
+?????       11,0-12,0
+?????       13,0-14,0
+ 
+#####       Жүгірісте максималды анаэробты қуатты жұмыс жасалады (м):
+?????       100
+?????       200
+?????       400
+?????       800
+?????       1500
+#####       Жүгірісте максималға жуық анаэробты қуатты жұмыс жасалады (м):
+?????       200-400
+?????       800
+?????       1500
+?????       3000
+?????       5000
+#####       Жүгірісте субмаксималды аназробты қуатты жұмыс жасалады (м):
+?????       800
+?????       1500
+?????       3000
+?????        5000
+?????        10000
+#####       Жүгірісте максималды аэробты қуатты жұмыс жасалады (м):
+?????       1500-3000
+?????       5000
+?????       10000
+?????       20000
+?????       42000
+#####       Жүгірісте максималға жуық аэробты қуатты жұмыс жасалады (м):
+?????       5000-10000
+?????       1500
+?????       3000
+?????       800
+?????       42000
+#####       Жүгірісте субмаксималды аэробты қуатты жұмыс жасалады (м):
+?????       30000
+?????       20000
+?????       10000
+?????       5000
+?????       42000
+#####       Жүгірісте орта аэробты қуатты жұмыс жасалады (м):
+?????       42000
+?????       30000
+?????       20000
+?????       10000
+?????        5000
+#####       Шамалы қуатты аэробты жұмыс жасалады: 
+?????       әдеттегі жүрісте
+?????       100 м жүгірісте
+?????       200 м жүгірісте
+?????       800 м жүгірісте
+?????       1500 м жүгірісте
+#####       Шаршағандықтың жетекші белгісі:
+?????       жұмыс істеу қабілеттіліктің төмендеуі
+?????       болдырғандық сезім 
+?????       координацияның бұзылуы
+?????       тер басып кету
+?????       көздердің қарауытуы
+#####       Шаршағандықтың биологиялық рөлі организмді сақтау:
+?????       энергия көздерінің таусылуынан
+?????       зақымдалудан
+?????       инфекциядан 
+?????       қызып кетуден
+?????       радиациядан 
+#####       Спорттық жаттығуларды орындаған кездердегі шаршағандықтың сыртқы белгілеріне тән емес симптом:
+?????       адам өңінің бозаруы
+?????       қимыл координациясының бұзылуы
+?????       еңбек өнімділігінің төмендеуі
+?????       тер басып кетуі
+?????       адамның өңінің қызаруы
+#####       Максималды анаэробты қуатты жаттығулардың орындалуындағы шаршағандықтың жетекші өзгерістері:
+?????       орталық жүйке жүйесінде
+?????       оттектің тапшылығы
+?????       сүт қышқылы
+?????       бұлшық еттердегі
+?????       көк тамырлардағы 
+#####       Субмаксималды анаэробты қуатты жаттығулардың орындалуындағы шаршағандықтың жетекші өзгерістері:
+?????       сүт қышқылының көбеюі
+?????       қан глюкозасының көбеюі
+?????       қан глюкозасының азаюы
+?????       глюкозаның тамақтағы тапшылығы
+?????       майлардың тамақтағы тапшылығы
+#####       Максималды аэробты қуатты жаттығулардың орындалуындағы шаршағандықтың жетекші өзгерістерінің төмендеуі:
+?????       оттекті тасымалдаушы жүйенің 
+?????       ішкі бездердің
+?????       ас қорытутыдың
+?????       шығарудың
+?????       жылу бөлудің 
+#####       Максималға жуық аэробты қуатты жаттығулардың орындалуындағы шаршағандықтың мүшелеріндегі өзгерістерінің төмендеуі:
+?????       жүректің
+?????       тыныстың
+?????       бауырдың
+?????       бүйректің  
+?????       сүйектің 
+#####       Субмаксималды аэробты қуатты жаттығулардың орындалуындағы шаршағандықтың жетекші өзгерістерінің төмендеуі:
+?????       еттер мен бауырдың гликоген қоры
+?????       гипоксия
+?????       гипероксия
+?????       гипогликемия
+?????       гипотермия
+#####       Орта аэробты қуатты жаттығулардың орындалуындағы  шаршағандықтың жетекші өзгерістерінің төмендеуі:
+?????       гормондар тапшылығы
+?????       май қышқылдарының тапшылығы
+?????       гипоксия
+?????       гипероксия
+?????       гипертермия
+#####       Спорт ойындарындағы шаршаудың мүшелердегі өзгерістері:
+?????       ми қыртысында
+?????       ортаңғы мида
+?????       аралық мида 
+?????       сопақша мида
+?????       ішкі бездерде
+#####       Машықтануды шаршағанша жасаудың маңызы:
+?????       генетикалық өзгерістер туғызу
+?????       катаболизм  
+?????       диссимиляция
+?????       атрофия
+?????       дегенерация
+#####       Жаттығуларды локальді, региональді, глобальді деп жіктеу  негізделген:
+?????       белсенді еттер массасының көлеміне
+?????       жұмыс қуатының аймақтарына
+?????       еттер жиырылуының типтеріне
+?????       еттердің жиырылу күшіне 
+?????       еттердің жиырылу жылдамдығына
+#####       Жаттығуларды статикалық және динамикалық деп жіктеу  негізделген:
+?????       еттер жиырылуының типтеріне
+?????       жұмыс қуатының аймақтарына
+?????       еттердің жиырылу күшіне
+?????       еттердің жиырылу жылдамдығына
+?????       белсенді еттер массасының көлеміне
+#####       Жаттығуларды күш, жылдамдық- күш және төзімділік деп жіктеу негізделген:
+?????       еттердің жиырылу күші мен жылдамдығына
+?????       жұмыс қуатының аймақтарына
+?????       еттердің жиырылу күшіне 
+?????       еттер жиырылу жылдамдығына
+?????       белсенді еттер массасының көлеміне
+#####       Жаттығуларды циклдық және ациклдық  деп жіктеу  негізделген:
+?????       қозғалыстардың кинематикасына
+?????       еттердің энергия шығынына
+?????       еттердің энергетика жүйелеріне
+?????       еттер жұмысының мерзіміне
+?????       еттер жиырылу жылдамдығына
+#####       Жаттығуларды анаэробты және аэробты деп жіктеу  негізделген: 
+?????       оттектің жеткілігіне - тапшылығына
+?????       қозғалыстардың кинематикасына 
+?????       еттер жиырылуының күшіне
+?????       еттер жиырылуының жылдамдығына
+?????       еттер жиырылуының қуатына
+#####       Жұмыс істеуші еттердің ширығуы максималды, бірақ қозғалысы шамалы жаттығулар:
+?????       күш
+?????       жылдамдық - күш
+?????       төзімділік
+?????       шапшаңдық
+?????       икемділік
+#####       Жұмыс істеуші еттердің ширығу күші мен жиырылулары шамалы, жұмыс мерзімі ұзақ:
+?????       төзімділік
+?????       күш
+?????       жылдамдық -күш
+?????           шапшаңдық
+?????           икемділік
+#####       Жұмыс істеуші еттердің жиырылу күші мен жылдамдығы тең жаттығулар:
+?????       жылдамдық-күш
+?????       күш
+?????       төзімділік
+?????       шапшаңдық
+?????       икемділік
+#####       Жұмыс істеуші еттердің ситуацияларға орай жасалатын жаттығулар:
+?????       ситуациялық
+?????       статикалық
+?????       динамикалық
+?????       күш
+?????       жылдамдық-күш
+#####       Динамикалық жаттығуларға жатады:
+?????       жүгіру
+?????       садақ ату
+?????       мылтық ату
+?????       қолмен тіреп тұру
+?????       кермеде салбырап тұру
+#####       Циклдық жаттығуларға жатады:
+?????       велоайдаулар
+?????       күрес
+?????       бокс
+?????       лақтырулар
+?????       ядро итеру
+#####       Ациклдық жаттығуларға жатады:
+?????       күрес
+?????       академиялық есу
+?????       спорттық жүріс
+?????       кедергімен жүгіру
+?????       велоайдаулар
+#####       Жарылысты жаттығуларға жатады:
+?????       секірулер
+?????       конькимен мәнерлеп сырғанау
+?????       ат спорты
+?????       автоспорт
+?????       альпинизм
+#####       Стандартты-ауыспалы жаттығуларға жатады:
+?????       акробатика
+?????       күрес
+?????       қылыштасу
+?????       шайбалы хоккей
+?????       волейбол
+#####       Стандартты емес – ауыспалы жаттығуларға жатады:
+?????       шайбалы хоккей
+?????       автоспорт
+?????       ат спорты
+?????       дельтапланиризм
+?????       бобслей
+#####       Интервалды- қайталанбалы жаттығуларға жатады:
+?????       биатлон
+?????       жүзу
+?????       суға секіру
+?????       синхронды жүзу
+?????       баскетбол
+#####       50 м  жүзу мен сүңгу анаэробты жаттығулар:
+?????       максималды  
+?????       максималға жуық  
+?????       субмаксималды  
+?????       максималды аэробты
+?????       максималға жуық аэробты
+#####       100 м  жүзу анаэробты қуатты жаттығулар:
+?????       максималға жуық  
+?????       максимал 
+?????       субмаксимал  
+?????       максимал аэробты
+?????       максималға жуық аэробты
+#####       500 м конькимен шапшаң жүгіру қуатты жаттығулар:
+?????       максималға жуық аэробты
+?????       максималға жуық анаэробты
+?????       субмаксимал анаэробты 
+?????       субмаксимал аэробты 
+?????       максималға жуық аэробты
+#####       200 м жүзу қуатты жаттығуларға жатады:
+?????       субмаксималды анаэробты
+?????       максималға жуық анаэробты
+?????       максимал анаэробты
+?????       максимал аэробты
+?????       максималға жуық аэробты
+#####       1000 және 1500 м конькимен шапшаң жүгіру  қуатты жаттығуларға жатады:
+?????       субмаксималды анаэробты 
+?????       максималға жуық анаэробты
+?????       максимал анаэробты
+?????       максимал аэробты
+?????       максималға жуық аэробты
+#####       3000 және 5000 м конькимен шапшаң жүгіру  аэробты қуатты жаттығуларға жатады:
+?????       максималды 
+?????       максималға жуық
+?????       субмаксималды
+?????       орта 
+?????       шамалы 
+#####       400 және 800 м жүзу аэробты қуатты жаттығуларға жатады:
+?????       максималды
+?????       максималға жуық 
+?????       субмаксималды
+?????       орта 
+?????       шамалы
+#####       1500 м жүзу аэробты қуатты жаттығуларға жатады:
+?????       максималға жуық
+?????       максимал
+?????       субмаксималды 
+?????       орта
+?????       шамалы 
+#####       15 км шаңғы жарысы аэробты қуатты жаттығулар:
+?????       максималға жуық
+?????       максимал 
+?????       субмаксималды  
+?????       орта 
+?????       шамалы 
+#####       10000 м конькимен шапшаң жүгіру аэробты қуатты жаттығулар:
+?????       максималға жуық 
+?????       максимал 
+?????       субмаксимал 
+?????       орта 
+?????       шамалы 
+#####       20-50 км шаңғы жарыстары аэробты жаттығулар:
+?????       субмаксималды
+?????       максималға жуық  
+?????       максимал 
+?????       орта
+?????       шамалы 
+#####       20 км спорттық жүріс аэробты жаттығулар:
+?????       субмаксималды
+?????       максимал 
+?????       максималға жуық 
+?????       орта 
+?????       шамалы 
+#####       Өте ұзын дистанциялардағы шаңғы жарысы аэробты жаттығулар:
+?????       орта 
+?????       максимал 
+?????       максималға жуық 
+?????       субмаксимал 
+?????       шамалы 
+#####       АҰФ-ың анаэробтық ресинтезі жүреді:
+?????       оттектің тапшылығында
+?????       оттектің жеткіліктігінде
+?????       оттектің артықтығында
+?????       көмірқышқылгазының жеткіліктігінде
+?????       көмірқышқылгазының тапшылығында
+#####       АҰФ-ың аэробтық ресинтезі жүреді:
+?????       оттектің жеткіліктігінде  
+?????       оттектің тапшылығында 
+?????       оттектің артықтығында
+?????       көмірқышқылгазының жеткіліктігінде
+?????       көмірқышқылгазының тапшылығында
+#####       Бұлшық еттердің креатинфосфаты энергия жүйесіне жатады:
+?????       фосфагендік
+?????       лактацидтық
+?????       гликолиздық
+?????       оттегілік
+?????       тотықтандырғыш
+#####       Сүт қышқылы энергия жүйесінің қызметінен пайда болады:
+?????       гликолиздық
+?????       фосфагендік
+?????       тотықтандырғыш
+?????       оттегілік
+?????       үшкарбондық
+#####       Сүт қышқылы энергия жүйсінің қызметінен пайда болмайды:
+?????       фосфагендік
+?????       оттегілік
+?????       тотықтандырғыш
+?????       үшкарбондық 
+?????       пировиноградтық
+#####       Сүт қышқылы жиналуының салдары:
+?????       организмнің ішкі ортасын өзгертеді
+?????       ішкі ортаны өзгертпейді
+?????       ішкі ортаны қорғайды
+?????       ішкі ортаны қорғамайды
+?????       шаршауды болдырмайды
+#####       Еттің ширығу күшінен төмен кедергіні жеңетін жиырылу типі:
+?????       изотониялық
+?????       изометриялық
+?????       пилометриялық
+?????       миометриялық
+?????       эксцентрикалық
+#####       Еттің ширығу күшіне тең кедергіде, ұзындығының өзгермеу  типі:
+?????       изометриялық
+?????       изотониялық
+?????       пилометриялық
+?????       миометриялық
+?????       эксцентрикалық
+#####       Еттің ширығуынан артық кедергідегі жиырылу типі:
+?????       эксцентрикалық
+?????       изометриялық
+?????       пилометриялық
+?????       миометриялық
+?????       изотониялық
+ 
+#####       Еттердің тетаникалық жиырылуын беретін мотонейрондардың тітіркеністер жиілігі:
+?????       максималды 
+?????       жоғары
+?????       үлкен 
+?????       орта
+?????       кіші
+#####       Проприорецепторлармен қамтамасыз етілген мүшелер:
+?????       тірек-қимыл
+?????       тері мен шырыш
+?????       ішкі мүшелер
+?????       сыртқы бездер
+?????       ішкі бездер
+#####       Ерікті қимылдар мидың бөлімдерімен басқарылады:
+?????       барлық бөлімдермен
+?????       жұлынмен
+?????       сопақша мимен
+?????       аралық мимен
+?????       мишықпен
+#####       Қимылдарды басқару схемасы шеңбер:
+?????       функционалдық
+?????       анатомиялық
+?????       рефлекторлық
+?????       вегетативтік
+?????       қимылдық
+#####       Балғын спортшылардың оттекті тұтыну шегі:
+?????       төмен
+?????       жоғары
+?????       аса жоғары
+?????       аса төмен
+?????       жоғары-төмен
+#####       Күш резерві қатарына жататыны:
+?????       еттердің тетаникалық режімі
+?????       шапшаң жиырылуы
+?????       гомеостаздың кеңеюі
+?????       тыныстың жақсаруы
+?????       жүрек жұмысының жақсаруы
+#####       Жылдамдықтың өсу резервіне жататыны:
+?????       жүйкеден етке тітіркеністердің тез өтуі  
+?????       қосымша қимыл бірліктерінің іске қосылуы
+?????       энергоресурстардың көбеюі
+?????       ішкі бездер жұмысының жақсаруы
+?????       зат алмасудың жеделдеуі
+#####       Старттық реакциялардың іске қосылу механизмі рефлекторлы:
+?????       шартты
+?????       шартсыз
+?????       вегетативті
+?????       соматикалық
+?????       қимыл
+#####       Жалпы разминканың мақсаты – қызметін жақсарту:
+?????       жүйкенің 
+?????       өкпенің  
+?????       жүректің   
+?????       қарынның 
+?????       бүйректің 
+#####       Арнайы разминканың мақсаты - қызметін жақсарту:
+?????       қимыл үйлесімділігін
+?????       өкпенің
+?????       жүректің 
+?????       қарынның 
+?????       бүйректің 
+#####       Сөре алдындағы күйді қозғаушы механизм:  
+?????       шарттырефлекторлық  
+?????       шартсызрефлекторлық 
+?????       вегетативтік
+?????       симпатикалық
+?????       парасимпатикалық
+  
+#####       Жалпы бой қыздыру – көтереді:
+?????       орталық жүйке жүйесінің қозғыштығын
+?????       өкпенің қызметін 
+?????        жүрек жұмысын 
+?????        ішек- қарын жұмысын 
+?????        бүйрек жұмысын 
+#####       Арнайы бой қыздыруды – көтереді:
+?????       қимыл мен вегетативтік жүйелер үйлесімділігін
+?????       жүйке қызметін
+?????       гормональдық қызметті
+?????       гуморальдық жүйенің
+?????       шығару жүйесінің
+#####       Қай жүйе жұмысқа шапшаң төселеді:
+?????       қимыл- қозғалыс
+?????       жүрек- қантамыр
+?????       тыныс
+?????       шығару
+?????       ас қорыту
+#####       Жұмысқа төселудің басым энергетикалық жүйесі:
+?????       фосфагендік
+?????       гликолиздік
+?????       оттегілік
+?????       лактацидтық
+?????       тотықтандырғыш
+#####       Жұмысқа төселу кімдерде тез жүреді:
+?????       жаттыққандарда
+?????       жаттықпағандарда
+?????       жаңадан шұғылданушыларда
+?????       ересектерде
+?????       егде адамдарда
+#####       Қандай қуатты аэробты жұмыстарда ақиқат шындықты тұрақты күй байқалады:
+?????       шамалы
+?????       үлкен
+?????       субмаксималды
+?????       максималға жуық
+?????       максималды
+#####       Ақиқат шындықты тұрақты күйдің негізгі көрсеткіші қандай:
+?????       оттекті тұрақты тұтыну
+?????       жүректің ырғақты жұмысы
+?????       демнің тереңдігі
+?????       қан қысымының тұрақтылығы
+?????       тердің жақсы шығыуы
+#####       Жүгірістің қандай дистанцияларында ақиқат шындықты тұрақты күй байқалады:
+?????       марафондық
+?????       стайерлік
+?????       спринтерлік
+?????       қысқа
+?????       орта
+#####       Жүгірістің қандай дистанцияларында жалған тұрақты күй байқалады:
+?????       орта
+?????       марафондық
+?????       ұзын
+?????       өте ұзын
+?????       спринтерлік
+#####       Дәрігерлік бақылаудың ең негізгі мақсаттары
+?????     Спорттык патологияға мінездеме беру
+?????     Спортшыларды жарыстарға дайындау
+?????     Машықтануды бақылау
+?????     Спортшыларды медициналық топқа бөлу
+?????     Емдеу және реабилитация
+#####       Қай жылы дәрігерлік физкультуралық диспансер құрылды
+?????     1951 жылы
+?????     1960 жылы
+?????     1949 жылы
+?????     1957 жылы
+?????     1955 жылы
+#####       Спортшыларды неше медициналық топқа бөледі
+?????     3
+?????     4
+?????     5
+?????     6
+?????     2
+#####       Жүгірүшілердің көрсеткіштерінің дене бітіміне қандай
+?????     Ұзын аяқ – қол
+?????     Қысқа дене
+?????     Жалпақ жанбас
+?????     Жуан аяқ
+?????     Қысқа аяқ – қол
+#####       Палуандардың көрсеткіштерінің дене бітіміне қандай қасиеттер әсер етеді
+?????     Қолдарының ұзындығы
+?????     Жанбасының жалпақтығы
+?????     Аяқ – қолының ұзындығы
+?????     Бойының ұзындығы
+?????     Көлденең өлшемдерінің аздығы
+#####       Летунов сынамасы нені анықтайды
+?????     Қайта қалпына келуді
+?????     Шамадан тыс жаттыққандықты
+?????     Төзімділікті
+?????     Жүрек қан тамыры жүйесінің қызметін
+?????     Тыныс алу жүйесінің қызметі
+#####       Күшену қандай өзгерістерге әкеледі
+?????     Систолдық көлемін төмендетеді
+?????     Жүрек соғу жиілігі көбейеді
+?????     Қан қысымын төмендетеді
+?????     Тыныс алу көбейеді
+?????     Веноздық қайтымды көбейтеді
+#####       Веноздық қайтымының дәрежесі неге тәуелді
+?????     Веналардың тонусына
+?????     Гипервентиляцияға
+?????     Қан қысымының көтерілуіне
+?????     Жүрек соғу жиілігінің көбейуіне
+?????     Жүрек соғу жиілігінің төмендеуіне
+#####       Спортшылардың жарақаттануы көбінесе немен байланысты
+?????     Спорт түріне
+?????     Жыныстығына
+?????     Жастығына
+?????     Ауа райына
+?????     Әдістерге
+#####       Физиологиялық өлі көлем неден тұрады
+?????     Тыныс алу жолдарындағы ауадан
+?????     Өкпенің өмір сыйымдылығынан
+?????     Тыныс алу көлемінен
+?????     Тыныс алу жиілігінен
+?????     Тыныс бұлшық еттерінің күшіне
+#####       Спорт медицинадағы сынамалардың негізгі міндеттері
+?????     Организмнің жүктемелерге бейімделуін сынау
+?????     Ауруларды анықтау
+?????     Әдістерді сынау
+?????     Жүйелердің жауап қайтару реакциясын сынау
+?????     Жаттыққаның қайтуын сынау
+#####       Қандай гормондардың концентрациясы үлкен қуатты жүктемеде көбейеді
+?????     Адреналин
+?????     Соматотропин
+?????     Инсулин
+?????     Гидрокартизон
+?????     Тиреотоксин
+#####       Ортостатикалық сынама қандай көрсеткіштерге негізделген
+?????     Систолдық көлемнің көбейуіне
+?????     Веналардың тонусының әлсіреуне
+?????     Жүрек соғу жиілігінің азаюына
+?????     Жүрек соғу жиілігінің көбеюіне
+?????     Қан қысымының көбеюіне
+#####       Жарақаттық өте қатерлі асқынуына не жатады
+?????     Шок
+?????     Қан кету
+?????     Контрактура
+?????     Қимыл нашарлауы
+?????     Анемия
+#####       Спортшының оттегінің тапшылығына төзімділігін анықтайтын қандай сынамалар
+?????     Гипоксемиялық сынамалар
+?????     Ортостатикалық сынамалар
+?????     Клиностатикалық сынамалар
+?????     Гарвард сынамасы
+?????     РWC170
+#####       ОТШ (оттегін тұтыну шегі)жоғары маманды спортшыларда шамамен минөтіне
+?????     3-5л
+?????     4-5л
+?????     5-6л
+?????     3-4л
+?????     6-7л
+#####       Спорттың төзімділікті талап ететін түрлерінде (л/мин)
+?????     4,5-6,5
+?????     4,5-5,5
+?????     5,0-5,5
+?????     5,5-6,5
+?????     6,5-6,7
+#####       ОТШ(оттегін тұтыну шегі) спортпен шұғылданбайтындарда (л/мин)
+?????     1,5-2,5
+?????     2,0-2,5
+?????     2,5-3,0
+?????     3,0-3,5
+?????     3,5-4,0
+#####       Новакки сынамасына керекті құрал
+?????     Велоэргометр
+?????     Амперметр
+?????     Силометр
+?????     Вольтметр
+?????     Километр
+#####       Спортшылардың ұзақ уақыт қозғалмай тұрған кезде талып қалу
+?????     Ортостатикалық коллапс
+?????     Оргометриялық коллапс
+?????     Миометриялық коллапс
+?????     Изометриялық коллапс
+?????     Стериометриялық коллапс
+#####       Дәрігерлік-ұстаздық бақылау дегеніміз
+?????     Дәрігер мен баптаушының бірлесе бақылауы
+?????     Дәрігер мен спортшының бақылауы
+?????     Дәрігер мен оқушының бақылауы
+?????     Дәрігердің ғана бақылауы
+?????     Бапкердің ғана бақылауы
+#####       Спортшы дәрігердің міндеті:
+?????     Спортшы организмінің, оның әр спорт түрінде маңызды жүйелерінің мүмкіндігін, жұмыс қабілетін анықтау
+?????     Температурасын тексеру
+?????     Машықтығын тексеру
+?????     Пульсін өлшеу
+?????     Бұлшық ет қалындығын өлшеу
+#####       Баптаушының міндеті
+?????     Машықтану дәрежесін бағалау
+?????     Спортшының дәрежесін тексеру
+?????     Спортшыны қыздыру
+?????     Спортшының бұлшық ет қалындығын тексеру
+?????     Спортшыны бейімдеу
+#####       Тексеруді таңертеңгілік уақытта, жеңіл тамақтан кейін неше сағаттан кейін бастауға болады
+?????     1,5-2сағ
+?????     2-3сағ
+?????     3,5-4сағ
+?????     4-5сағ
+?????     5,5-6сағ
+#####       Бұлшық еттің қаттылығын өлшеу әдісі
+?????     Миотонометрия
+?????     Электрокардиография
+?????     Динамометрия
+?????     Пульсометрия
+?????     Поликардиография
+#####       Бұлшық ет күшін өлшеу
+?????     Динамометрия
+?????     Миотонометрия
+?????     Электрокардиография
+?????     Пульсометрия
+?????     Поликардиография
+#####       Дененің дірілін анықтау
+?????     Тремография
+?????     Стабиолография
+?????     Электрокардиография
+?????     Поликардиография
+?????     Миотонометрия
+#####       Жүрек бұлшық еттеріндегі биотоктарды жазу әдісі
+?????     Электрокардиография
+?????     Поликардиография
+?????     Пульсометрия
+?????     Динамометрия
+?????     Стабиолография
+#####        Допинг дегеніміз-
+?????     Спортшыны серпілтіп, оның жұмыс қабілетін өсіру
+?????     Спортшыны қыздырып, жарысқа дайындау
+?????     Спортшының бұлшық етін өсіру
+?????     Спортшының тепе-тендігін жақсарту
+?????     Спортшының қарым-қатынасын жақсарту
+#####       Допингтерді пайдалануға тыйым салу қай жылы қабылданды
+?????     1962ж
+?????     1963ж
+?????     1964ж
+?????     1965ж
+?????     1966ж
+#####       Допингті анықтау үшін, қай әдіс кірмейді
+?????     Спирометрия
+?????     Хромотография
+?????     Спектрофотометрия
+?????     Спектрометрия
+?????     Спектрофотография
+#####       Летунов сынамасы арқылы жүрек қантамыр жүйесінің қай көрсеткішін анықтайды?
+?????     Жүрек соғу жиілігін 
+?????     Тыныс аппаратының жұмысын
+?????     Төзімділікті
+?????     Шамадан тыс жаттыққандықты
+?????     Қалпына келуді
+#####       Спортшылардың жарақаттары не себептен  болады?
+?????     Әдістен
+?????     Жастан
+?????     Жыныстан
+?????     Спорт түрінен
+?????     Метео жағдайлардан
+#####       Физиологиялық өлі кеңістік дегеніміз
+?????     Тыныс алу жолындағы ауа
+?????     Өкпенің өмірлік сиымдылығы
+?????     Тыныс алу бұлшық ет күші
+?????     Тыныс жиілігі
+?????     Тыныс алу көлемі
+#####       Спорттық медицинаның негізгі міндеттері
+?????     Жүйлердің  жауап беру реакциясы
+?????     Дайындық әдісі
+?????     Ауруларды анықтау
+?????     Машықтанудың азаюы
+?????     Организм жүктемелері
+#####       Спортшылардың невроз жағдайларының себептері
+?????     Асыра машықтану
+?????     Соматикалық ауру
+?????     Асыра суу
+?????     Инфекциялық ауру
+?????     Жүйке жүйесінің жарақаттары
+#####       Спортшы жүрегі деген терминді қалай түсінеміз
+?????     Сау жүрек
+?????     Жүрек көлемінің кішіреюі
+?????     Жүрек тамырларының өзгеруі
+?????     Жүрек бұлшықеттерінің потологиялық өзгерістері
+?????     Патологиялық өзгерген жүрек
+#####        Қандай спортшыларда жүрек көлемі үлкен
+?????     Баскетболшыларда
+?????     Мәнерлеп сырғанаушыларда
+?????     Боксшыларда
+?????     Волейболшыларда
+?????     Шаңғышыларда
+#####       Физиологиялық гипертрофия қандай жүрек көлемінде патологиялыққа айналады
+?????     1200 куб см 
+?????     1300 куб см
+?????     1500 куб см
+?????     1600 куб см
+?????     1700 куб см
+#####       Спортшыларда пайда болатын миокард гипертрофиясы қандай жағдайға жатады
+?????     Физиологиялық
+?????     Дистрофиялық
+?????     Патологиялық
+?????     Атрофиялық
+?????     Анемиялық
+#####       Спортшы мүмкіншілгін бағалауда миокардтың қандай функциясы тренер үшін маңызды
+?????     Миокардтың қозғыштығы
+?????     Жүрек автоматизмі
+?????     Жиырылу функциясы
+?????     Миокард өткізгіштігі
+?????     Өткізу лабильдігі
+#####       Спортшылардың тыныштық күйіндегі қанның систолалық көлемі қандай
+?????     80-120 мл
+?????     60-80 мл
+?????     120-140 мл
+?????     140-160 мл
+?????     40-60 мл
+#####        Спортшыларда брадикардияның төменгі шегі (1 мин)
+?????     50-60 соққы
+?????     40-50 соққы
+?????     30-40 соққы
+?????     29-34 соққы
+?????     20-30 соққы
+#####       Өкпенің тіршілік сиымдылығын анықтау әдісі
+?????     Спирометрия
+?????     Пневмотахометрия
+?????     Стереометрия
+?????     Барометрия
+?????     Тонометрия
+#####        Шаршау негізіне қандай көрсеткіштер жатпайды
+?????     Дененің серігуі
+?????     Уақытша күш қорының азаюы
+?????     Зат алмасуының нашарлануы
+?????     Әр түрлі шөгінділердің жиналуы
+?????     Жалпы және арнайы жұмыс қабілетінің төмендеуі
+#####       Медициналық әдістерді тағайындауға кімнің ғана құқы бар
+?????     Дәрігердің
+?????     Жаттықтырушы
+?????     Достарының
+?????     Әкесінің
+?????     Әжесінің
+#####       Медициналық әдістер неше топқа бөлінеді
+?????     3
+?????     4
+?????     2
+?????     6
+?????     7
+#####       Шаршаған организмнің қалыптастыруын жеделдету үшін қандай минералдық заттар жатпайды
+?????     Темір
+?????     Кальций
+?????     Фосфор
+?????     Магний
+?????     Натрий
+#####       Биологиялық құндылығы жоғары азықтардың неше түрін ажыратады
+?????     4
+?????     8
+?????     3
+?????     5
+?????     2
+#####       Организмнің ауруға қарсылау қабілетін арттырады 
+?????     Иммупомодуляторлар
+?????     Ноотроптар
+?????     Гепатопротепторлар
+?????     Адаптогендер
+?????     Антоксиданттар
+#####       Бауыр қызметін қалыптастыратын дәрілер
+?????     Гепатротроптар
+?????     Ноотроптар
+?????     Адаптогендер
+?????     Иммуномодуляторлар
+?????     Антоксиданттар
+#####       Биологиялық қоздырғыштар, организмді сергітіп, оның түрлі стресс, жағымсыз жерлерге қарсылау қабілетін арттыратын
+?????     Ноотроптар
+?????     Адаптогендер
+?????     Иммуномодуляторлар
+?????     Гепатопротенторлар
+?????     Антиоксиданттар
+#####       Адам организміндегі клеткалардың дәнінде неше хромосомалар бар
+?????     46
+?????     24
+?????     48
+?????     40
+?????     54
+#####       Хромосомдардың құрылымдық бөлшегін шәупет деп атайды 46 хромосомда шамамен қанша млн шәупет(гендер) бар
+?????     6
+?????     5
+?????     3
+?????     4
+?????     8
+#####       Тұқым қуалаушылық дегеніміз не
+?????     Тірі организмдердің өз тегіне тән құрылымдық және қызметтік қас
+?????     гендерді сақтап, кейінгі үрім-бұтаққа жеткізу қасиеті
+?????     Жалпы ауруларға қарсыласу қасиеті
+?????     Тамырлар камераларының қалындап, қуысының тарылуы
+?????     Иммунитеттің клеткалық түрі
+#####       Организмнің сыртқы және ішкі әсерлерге жауабының ерекшелігі
+?????     Реактивтік
+?????     Иммунитет
+?????     Тұқым қуалаушылық
+?????     Патогенез
+?????     Этиология
+#####       Жалпы ауруларға қарсыласу қасиетін қалай атайды
+?????     Иммунитет
+?????     Тұқым қуалаушылық
+?????     Реактивтілік
+?????     Патогенез
+?????     Этиология
+#####       Жаттығу, не жарыстан кейін қанша уақыттан кейін тамақтанған жөн
+?????     1,5-2
+?????     3-4
+?????     4-5
+?????     8-9
+?????     0,5-1
+#####       Қандай ғылым спортшының денсаулығын зерттейді
+?????     Спорттық медицина
+?????     Физиология
+?????     Анатомия
+?????     Спорт физиология
+?????     Генетика
+#####       Спорттық патология нені оқытады
+?????     Спортшының спортпен және дене тәрбиесімен шұғылдану кезінде науқастануын
+?????     Дене жүктемелеріне бейімделуін
+?????     Спортшының зорығуын, асыра машықтануын
+?????     Жасөспірімдер мен балалар денсаулығы жағдайын
+?????     Спортшының дене дамуын
+#####       Дене жаттығуларына қай жүйе алғашқы болып бейімделеді
+?????     Жүйке
+?????     Жүрек-қантамыр
+?????     Эндокриндық
+?????     Тыныс алу
+?????     Қан
+#####       Динамикалық тепе-тендікті қандай проба бағалайды
+?????     Саусақ мұрын
+?????     Рамберга пробасымен
+?????     PWC170
+?????     Летунов пробасымен
+?????     Яроцкий пробасымен
+#####       Спортшының тыныштық күйінде өкпенің өмірлік сиымдылығы  қандай мөлшерге жетеді
+?????     2-5л
+?????     7-10л
+?????     4-9л
+?????     5-10л
+?????     3-8л
+#####       Үлкен жұмыс жасағанда өкпенің вентиляциясы неге байланысты
+?????     Тыныс алу көлемі көбейюіне
+?????     Пульс жиілігіне
+?????     Қан қысымының жоғарлауына
+?????     Жүрек соғу жиілігінің баяулауына
+?????     Жүрек соғу жиілігінің өсуіне
+#####       Ядро лақтырушылардың шешуші факторы неге байланысты
+?????     Қолдың ұзындығына
+?????     Бұлшық еттердің дамуының сатысы
+?????     Тотальды дене көлемі
+?????     Дененің әр бөлім пропорциясы
+?????     Дене бітімінің конституциялық ерекшелігі
+#####       Ауыр атлеттерде дене бітімінің ерекшелігі неде
+?????     Аяқ-қол ұзындығы
+?????     Аяқ-қол қысқалылығы
+?????     Аласа бойлы
+?????     Ұзын денелі
+?????     Жалпақ сүйекті
+#####       Қандай физикалық жетістіктер күреспен айналысатындарға әсер етеді
+?????     Аяқ ұзындығы
+?????     Ұзын бойлы
+?????     Жалпақ жамбас
+?????     Ұзын қол
+?????     Кіші көлденең өлшем
+#####       Спортшылар, спортпен шұғылданбайтын адамдарға қарағанда қандай аурулармен ауырады
+?????     Құлақ, тамақ, мұрын
+?????     Жүрек ауруы
+?????     Бас ауруы
+?????     Бүйрек ауруы
+?????     Жүрек қан тамырларының ауруы
+#####       А.Г. Дембоның тұжырымы бойынша аурудың себептерін қанша топқа бөлуге болады
+?????     2
+?????     3
+?????     4
+?????     5
+?????     6
+#####       Қай нұсқаға сыртқы ортаның әр түрлі зиянды әсерлері кіреді
+?????     Суыққа шалдығу
+?????     Ауру тудыратын құрттар
+?????     Температураның өзгеруі
+?????     Ауа –райының өзгеруі
+?????     Қан қысымының көтерілуі
+#####       Спортпен байланысты себептердің қанша түрі бар
+?????     2
+?????     3
+?????     4
+?????     5
+?????     6
+#####       Ауру қауіпін тудырумен себеп-шарттар қанша топқа бөлінеді
+?????     3
+?????     4
+?????     5
+?????     2
+?????     6
+#####       Ауру тудырушы себеп-шарттар
+?????     Жалпы, арнайы, қосымша
+?????     Арнайы
+?????     Қосымша
+?????     Жалпы
+?????     Жеке, дара
+#####       Жүрек-қан тамырлар жүйесіндегі өрістердің бағытын жетілдіретін медициналық ғылым
+?????     Кардиология
+?????     Неврология
+?????     Урология
+?????     Лор
+?????     Стомотология
+#####       Стенокардия деген не
+?????     Жүрек етіне қоректік заттардың уақытылы жетпеуі
+?????     Жүрек етінде қоректік заттардың шамадан тыс болуы
+?????     Жүрек етіндегі қан айналымының тапшылығынан
+?????     Жүрек бұлшық етінің жансыздануы
+?????     Тамыр кемерлерінің жуандауы
+#####       Миокардтық инфаркт деген не
+?????     Жүрек бұлшық етінің жансыздануы
+?????     Жүрек етіне қоректік заттардың уақытылы жетпеуі
+?????     Жүрек етіндегі қан айналымының тапшылығынан
+?????     Тамыр кемерлерінің жуандауы
+?????     Жүрек етіне шамадан тыс жүктеме
+#####       Гипертония деген не
+?????     Қантасу
+?????     Қан төмен
+?????     Қан орташа
+?????     Қанның венадан өтуі
+?????     Венадағы қанның айналуы
+#####       Гипотония деген не
+?????     Қан төмен
+?????     Қан жоғары
+?????     Венадағы қанның айналуы
+?????     Венадағы қанның қайтуы
+?????     Қан орташа
+#####       Гипотония артериялық қан қысымының қанша мм-ден төмен болмайды
+?????     100/60
+?????     120/70
+?????     130/75
+?????     95/55
+?????     135/80
+#####       Жүректің жиырылу ырғағы реттілігінің бұлуын зерттейтін ғылым
+?????     Аритмия
+?????     Ретсіздік
+?????     Синустық аритмия
+?????     Экстросистолия
+?????     Автоматиялық
+#####       Аритмия ғылымының даму себептері мен жолдарына байланысты қанша топқа бөлінеді
+?????     3
+?????     4
+?????     2
+?????     5
+?????     7
+#####       Қандай құрам нервтік құрамында бірінші қортуында биопотенциялы
+?????     Ядро
+?????     Ядролар
+?????     Рибосомалар
+?????     Митохондриттер
+?????     Менбрандар
+#####       Менбранның потенциял тыныштығы(м ауыспалы шекті
+?????     20-30
+?????     30-40
+?????     40-50
+?????     50-60
+?????     60-70
+#####       Көрсетілген қандай құрамда қозу бір клеткадан- бір клеткаға беріледі
+?????     Ядрода
+?????     Цитоплазмада
+?????     Синапста
+?????     Рибосомада
+?????     Менбранада
+#####       Қандай көрсетілген заттын медиатор нерв – бұлшық еттін сипаттамасы
+?????     Адреналин
+?????     Сиротонин
+?????     Бродокинин
+?????     Ацетилхолин
+?????     Дофомин
+#####       Қандай нервтік жүйе құрамында бірінші афференттік нейрон орналасады?
+?????     Сопақша ми
+?????     Аралық ми
+?????     Жұлын
+?????     Қабыршақ ми
+?????     Мишық
+#####       Қандай нервтік жүйе құрамында екінші афференттік нейрондар орналасады?
+?????     Сопақша ми
+?????     Аралық ми
+?????     Мишық
+?????     Жұлын
+?????     Қабыршақ ми
+#####       Қандай нервтік жүйе құрамында үшінші афференттік нейрондар орналасады?
+?????     Ортанғы ми
+?????     Аралық ми
+?????     Мишық
+?????     Жұлын
+?????     Қабыршақ ми
+#####       Жүректің  физикалық гипертрофиясы қандай көлемде патологиялыққа ауысады
+?????     1200 куб/см/жоғары
+?????     1300куб/см
+?????     1500куб/см
+?????     1100куб/см
+?????     1700куб/см
+#####       Спортшының тыныштық күйде қанның систолалық көлемі қанша?
+?????     60-80мл
+?????     80-120мл
+?????     120-140мл
+?????     140-160мл
+?????     40-60мл
+#####       Қандай жағдайда спортшының дамуы гипертрофия миокардына жатады?
+?????     Дистрофикалық
+?????     Патологиялық
+?????     Ишемиялық
+?????     Физиологиялық
+?????     Атрофиялық
+#####        Спортшыда төмендегі қандай брадикадия байқалады (мин)?
+?????     50-60
+?????     40-50 
+?????     30-40 
+?????     29-34 
+?????     20-30
+#####        Жүктеме кезінде қанның максималды минуттық көлемі қандай мөлшерде болады?
+?????     25-40л/мин
+?????     30-40л/мин
+?????     40-50л/мин
+?????     25-40л/мин
+?????     35-45л/мин
+#####       Өкпенің өмірлік сиымдылығын анықтайтын әдіс
+?????     Спирометрия
+?????     Пневмотахометрия
+?????     Барометрия
+?????     Электрогардиография
+?????     Монометрия
+#####       Максималды диастолалық жүректің қарынша  сиымдылығы қанша фракциялық тыныштық шарттарына бөлінеді
+?????     5
+?????     4
+?????     2
+?????     1
+?????     3
+#####       Летунов сынамасы арқылы нені анықтайды?
+?????     Жүрек қантамыр жұмысын
+?????     Жұмыс аппаратының демалуын
+?????     Төзімділікті
+?????     Асыра төзімділікті
+?????     Асыра машықтануды
+#####       Рефлексті тұнғыш ашқан кім
+?????     И.П. Павлов
+?????     А.Везалий
+?????     В. Гарвей
+?????     И.М. Сеченов
+?????     И.В. Дембо
+#####       Павловтың рефлекторлық теориясы неше принциптен тұрады?
+?????     3
+?????     2
+?????     1
+?????     4
+?????     5
+#####       Біртұтас организмнің әр түрлі сыртқы және ікі әсерлер мен өзгерістерге тиімді бейімделу үшін ең маңызды не қажет?
+?????     Дене тәрбиесімен шұғылдану
+?????     Үй жұмыстарын орындау
+?????     Көп ұйвқтау
+?????     Көрп серуендеу
+?????     Мамандығы бойынша қызмет ету
+#####       Жүйке жүйеін тексеруді қандай тексерілу дейміз
+?????     Неврологиялық
+?????     Дене тәрбиелік
+?????     Педагогикалық
+?????     Психологиялық
+?????     Кордиологиялық
+#####       Неврологиялық анамнез деп нені айтамыз?
+?????     Неврологиялық сауал қою
+?????     Тексеру жұмысы
+?????     Жыныс мүшелері
+?????     Тыныс алу жүйесі
+?????     Жүрек-қантамыр
+#####       Жоғары жүйке жүесінің негізгі поцестері не?
+?????     Қозу мен тежелу
+?????     Ойлау мен сөйлеу
+?????     Жүру мен тамақтану
+?????     Ми мен жұлын қызметтері
+?????     Бақылау мен анықтау
+#####       Жоғары жүйке жүйесінің қызметін кім зерттеген
+?????     И.В. Павлов
+?????     М.В.Ломоносов
+?????     Ч. Дарвин
+?????     Г.И. Дембо
+?????     И.М.Сеченов
+#####       Орталық жүйке жүйесі неден тұрады?
+?????     Бас миы мен жұлын
+?????     Бұлшық ет және жұлын
+?????     Аксон мен дендрит
+?????     Жүйке жүйсі мен жүйке жасушалары
+?????     Бас миы мен күш
+#####       Тепе-тендікті сақтау қасиетінің бұзылуы
+?????     Статикалық атакия
+?????     Динамикалық атакия
+?????     Үйлесімділік
+?????     Шаршап қалу
+?????     Мастық кезең
+#####       Дене тұлғасының тербелуін, жазу әдісі не деп аталады?
+?????     Стабиолография
+?????     Электроэнцефалография
+?????     Треморография
+?????     Рентгенография
+?????     Реэнцефалогия
+#####       Дененің жеке бір бөлімінің дірілін жазу әдісі
+?????     Тремография
+?????     Электроэнцефалография
+?????     Стабиолография
+?????     Рентгенография
+?????     Реэнцефалография
+#####       Ми қыртысында пайда болатын биотоктарды жазу әдісі
+?????     Электроэнцефалография
+?????     Реэнцефалография
+?????     Рентгенография
+?????     Стабиолография
+?????     Треморография
+#####       Бас миындағы қан айналымын тексеру әдісі
+?????     Реэнцефалография
+?????     Треморография
+?????     Электроэнцефалография
+?????     Стабиолография
+?????     Рентгенография
+#####       Спорттың қай түрімен айналысқанда есту қабілеті төмендейді?
+?????     Мотоспорт
+?????     Дзюдо
+?????     Шаңғы
+?????     Жүзу
+?????     Бокс
+#####       Көз қарашығының бір нүктеден екінші нүктеге секіре ауысуын не дейміз?
+?????     Нистагм
+?????     Астигматизм
+?????     Миопия
+?????     Жақыннан көргіштік
+?????     Алыстан көргіштік
+#####       Күңгірт бұлшық ет сезімі деп нені айтамыз?
+?????     Проприоцентивтік сезімталдық
+?????     Кинестетикалық сезімталдық
+?????     Кинетикалық сезімталдық
+?????     Еріксіз сезімталдық
+?????     Аралас сезімталдық
+#####       Бұлшық еттердің күшін өлшеу әдісі
+?????     Динамометрия
+?????     Қолмен басып
+?????     Миотонометрия
+?????     Электромиография
+?????     Хронаксиометрия
+#####       Бұлшық еттердің тонусын өлшейтін әдіс
+?????     Миотонография
+?????     Динамометрия
+?????     Электромиография
+?????     Хронаксиометрия
+?????     Қолмен басып
+#####       Бұлшық еттерде пайда болатын биотоктарды тіркеу әдісі
+?????     Электромиография
+?????     Полидинамометрия
+?????     Хронаксиметрия
+?????     Қолмен басып
+?????     Миотонометрия
+#####       Жүйке бұлшық ет ұлпаларында қозудың пайда болу жылдамдығын анықтау әдісі
+?????     Хронаксиметрия
+?????     Тонометрия
+?????     Электромиография
+?????     Миотонометрия
+?????     Полидинамометрия
+#####       1899жХеншен әдебиетке қандай ұғым еңгізді
+?????     Спортшы жүрегі
+?????     Спортшы тынысы
+?????     Спортшы бұлшық еті
+?????     Спортшы қан айналымы
+?????     Спортшы жаттығуы
+#####       Дилятация қандай ұғымды береді
+?????     Жүрек қуыстарының кеңеюі
+?????     Жүрек қан айналымы
+?????     Жүрек бұлшық еттері
+?????     Жүрек көлемінің ұлғаюы
+?????     Жүрек қызметінің өзгеруі
+#####       Жүрек бұлшық етінің салмағын қандай әдіспен анықтайды?
+?????     Эхокардиография
+?????     Электроэнцефалография
+?????     Телерентгенометрия
+?????     Стабиолография
+?????     Ультродыбыстық эхокардиография
+#####       Жүректің 1 минутте 60 реттен сирек соғуын
+?????     Брадикардия
+?????     Тахикардия
+?????     Аритмия
+?????     Пульс
+?????     Гипертрофия
+#####       Оттегіні тасымалдаушы эаттар
+?????     Эритроциттер
+?????     Лейкоциттер
+?????     Трамбоциттер
+?????     Лимфоциттер
+?????     Моноциттер
+#####       Эритроциттердің азаюын не дейміз?
+?????     Эритроцитопения
+?????     Лейкопения
+?????     Гемофилия
+?????     Трамбопения
+?????     Моноциттер
+#####       Асқазанның  қабынуын не деп атайды?
+?????     Гастрит
+?????     Фаринги
+?????     Гепатит
+?????     Холецистит
+?????     Халангит
+#####       Зәр шығару жүйесінің ағзалары
+?????     Қос бүйрек, несеп жолы, қуық, үрпі
+?????     Қос бүйрек,несеп жолы, бауыр
+?????     Қос бүйрек, қуық
+?????     Қос бүйрек, асқазан
+?????     Қос бүйрек, бұлшық ет
+#####       Қарқынды жұмыстан кейін несепте не пайда болады
+?????     Белок, қан, цилиндрлер
+?????     Көмірсулар, белок, май
+?????     Цилиндрлер, майлар
+?????     Белок, глюкоза, май
+?????     Глюкоза, май, көмірсулар
+#####        Асқазан асты  безі  қай гормонды  түзеді?
+?????     Инсулин
+?????     Тироксин
+?????     Тимозин
+?????     Соматотропин
+?????     Адреналин
+#####       Ішкі бездер қанға, лимфаға нені бөліп шығарады?
+?????     Гормондарды
+?????     Бездерді
+?????     Гипоталамусты
+?????     Глюкогенді
+?????     Глюкозаны
+#####       Әйелдерде биологиялық гормондар өндірілуі қалай аталады?
+?????     Эстроген
+?????     Гидрокартиген
+?????     Самототропиндер
+?????     Инсулин
+?????     Миоген
+#####       Адреналин, норадреналин гармондарының ортақ аты
+?????     Катехоламиндер
+?????     Саматотрапин
+?????     Инсулин
+?????     Ренин
+?????     Пепсин
+#####       Ас қазан сөлі мен тұзды қышқыл құрамының өзгеруіне байланысты ас қазанның қабыныуы қанша түрге бөлінеді
+?????     Үшке
+?????     Төртке
+?????     Екіге
+?????     Онға
+?????     Беске
+#####       Спортшы организімінің үйлесімділігін бағалауға қолданылатын сынама
+?????     Летунов тәсілі
+?????     Р WС 170
+?????     Орта статикалық сынамасы
+?????     Яроцкий сынамасы
+?????     Ромберг сынамасы
+#####       Қозғалы жүйке жүйесінің қызметін тексеру әдісі
+?????     Клиностатикалық
+?????     Яроцкий
+?????     Летунов
+?????     Р С 170
+?????     Тамыр соғу жиілігі
+#####       Спортшы жүрегі деп қандай жүректі айтамыз
+?????     Сау жүректі 
+?????     Зорығу жүректі
+?????     Қызметтік мүмкіншілігі зор
+?????     Систолдық қан қысымы жоғарлаған
+?????     Қызметтік мүмкіншілігі кем, сау, жүректі айтады
+#####       Жүректің табиғи жиырылу ырғағының бұзылуы
+?????     Аритмия
+?????     Экстросистолия
+?????     Гипертония
+?????     Гипотония
+?????     Норматония
+#####       Қан қысымын өлшеу әдісі
+?????     Коротков әдісі
+?????     Летунов әдісі
+?????     Яроцкий әдісі
+?????     Ромберг әдісі
+?????     Воячек әдісі
+#####       Минуттық қан көлемінің өсуі
+?????     Тамыр соғу жиілігі
+?????     Жүректің систолдық көлемі
+?????     Жүректің дистолдық көлемі
+?????     Қан қысымының жоғарлауы
+?????     Тамыр соғуының баяулығы
+#####       Летунов тәсілімен организмның қандай функциясын анықтайды
+?????     Қайта қалпына келу
+?????     Төзімділікті
+?????     Шаршау
+?????     Тамыр соғу жиілігін
+?????     Қан қысымының өзгеруін
+#####       Спортшылардың  аурулары немен байланысты?
+?????     Спорт түрімен
+?????     Жынысымен
+?????     Жасымен
+?????     Ауа райымен
+?????     Әдістемелермен
+#####       Спорттық медицинадағы тест жүйесінің мақсаты неде?
+?????     Жаттыққандықта
+?????     Методиканы өзгертуде
+?????     Бір жүйесін жауабында
+?????     Ауруларды анықтауда
+?????     Организмнің бейімделуінде
+#####       Физикалық жұмыс кезінде қай гормонның құрамы өзгереді?
+?????     Инсулин
+?????     Глюкаген
+?????     Соматотропин
+?????     Гидрокортизон
+?????     Тиреотоксин
+`;
+
+    // Парсинг исходной базы вопросов
+    function parseQuestions(rawText) {
+      const blocks = rawText.split('#####').map(b => b.trim()).filter(Boolean);
+      return blocks.map((block, index) => {
+        const parts = block.split('?????').map(p => p.trim()).filter(Boolean);
+        const questionText = parts[0];
+        const options = parts.slice(1);
+        return {
+          originalIndex: index + 1,
+          question: questionText,
+          options: options,
+          correctText: options[0] // Первый вариант всегда правильный в исходном файле
+        };
+      });
+    }
+
+    const ALL_QUESTIONS = parseQuestions(RAW_TEST_DATA);
+
+    // Состояние приложения
+    let state = {
+      mode: null,
+      modeParams: null,
+      modeTitle: '',
+      questions: [],      // Массив объектов вопросов для текущей сессии (с перемешанными вариантами)
+      currentIndex: 0,
+      userAnswers: [],    // Индекс выбранного варианта или null
+      soundEnabled: true
+    };
+
+    // ==================== ЗВУКОВЫЕ ЭФФЕКТЫ (Tone.js) ====================
+    let synth = null;
+    function playTone(type) {
+      if (!state.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 }
+          }).toDestination();
+          synth.volume.value = -12;
+        }
+        if (Tone.context.state !== 'running') {
+          Tone.start();
+        }
+        const now = Tone.now();
+        if (type === 'correct') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease(['Eb3', 'D3'], '16n', now);
+        } else if (type === 'swipe') {
+          synth.triggerAttackRelease('G4', '32n', now);
+        } else if (type === 'finish') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+        }
+      } catch (e) {
+        // Игнорируем ограничения автовоспроизведения браузера
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('sound-icon-off').classList.toggle('hidden', state.soundEnabled);
+    }
+
+    // ==================== ИНИЦИАЛИЗАЦИЯ ГЛАВНОЙ СТРАНИЦЫ ====================
+    function initHome() {
+      const total = ALL_QUESTIONS.length;
+      document.getElementById('total-questions-badge').textContent = total;
+      document.getElementById('all-count-pill').textContent = `${total} вопр.`;
+
+      const blocksGrid = document.getElementById('blocks-grid');
+      blocksGrid.innerHTML = '';
+
+      const chunkSize = 50;
+      const numBlocks = Math.ceil(total / chunkSize);
+
+      for (let i = 0; i < numBlocks; i++) {
+        const start = i * chunkSize + 1;
+        const end = Math.min((i + 1) * chunkSize, total);
+        const count = end - start + 1;
+
+        const btn = document.createElement('button');
+        btn.className = 'mode-card rounded-2xl p-5 text-left flex items-center justify-between group';
+        btn.onclick = () => startQuiz('block', { start: start - 1, end: end, title: `Вопросы ${start}–${end}` });
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-blue-600/30 border border-sky-400/30 flex items-center justify-center font-display font-extrabold text-sky-300 group-hover:bg-sky-500 group-hover:text-white transition">
+              ${i + 1}
+            </div>
+            <div>
+              <h4 class="font-display font-bold text-white text-base sm:text-lg">Вопросы ${start}–${end}</h4>
+              <p class="text-xs text-blue-300/80">${count} вопросов</p>
+            </div>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-blue-950/70 flex items-center justify-center text-sky-400 group-hover:translate-x-1 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        `;
+        blocksGrid.appendChild(btn);
+      }
+    }
+
+    // ==================== ЗАПУСК ТЕСТА ====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareSessionQuestions(rawSubset) {
+      return rawSubset.map(item => {
+        // Сохраняем индекс каждого варианта, чтобы при перемешивании точно знать, где правильный (индекс 0)
+        const indexedOptions = item.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === 0
+        }));
+        const shuffled = shuffleArray(indexedOptions);
+        const correctIdx = shuffled.findIndex(o => o.isCorrect);
+        return {
+          originalIndex: item.originalIndex,
+          question: item.question,
+          shuffledOptions: shuffled.map(o => o.text),
+          correctOptionIndex: correctIdx
+        };
+      });
+    }
+
+    function startQuiz(mode, params = null) {
+      state.mode = mode;
+      state.modeParams = params;
+      let subset = [];
+
+      if (mode === 'block') {
+        subset = ALL_QUESTIONS.slice(params.start, params.end);
+        state.modeTitle = params.title;
+      } else if (mode === 'all') {
+        subset = [...ALL_QUESTIONS];
+        state.modeTitle = `Все вопросы (1–${ALL_QUESTIONS.length})`;
+      } else if (mode === 'exam') {
+        subset = shuffleArray(ALL_QUESTIONS).slice(0, 50);
+        state.modeTitle = 'Экзамен (50 случайных)';
+      }
+
+      state.questions = prepareSessionQuestions(subset);
+      state.currentIndex = 0;
+      state.userAnswers = new Array(state.questions.length).fill(null);
+
+      // Переключаем экраны
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('results-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
+
+      document.getElementById('header-home-btn').classList.remove('hidden');
+      document.getElementById('header-home-btn').classList.add('inline-flex');
+      document.getElementById('quiz-stats-pill').classList.remove('hidden');
+      document.getElementById('quiz-stats-pill').classList.add('flex');
+
+      document.getElementById('quiz-mode-title').textContent = state.modeTitle;
+      document.getElementById('total-q-num').textContent = state.questions.length;
+
+      updateLiveStats();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restartCurrentMode() {
+      startQuiz(state.mode, state.modeParams);
+    }
+
+    function goHome() {
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('results-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+
+      document.getElementById('header-home-btn').classList.add('hidden');
+      document.getElementById('header-home-btn').classList.remove('inline-flex');
+      document.getElementById('quiz-stats-pill').classList.add('hidden');
+      document.getElementById('quiz-stats-pill').classList.remove('flex');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== ОТРИСОВКА ВОПРОСА И ОТВЕТОВ ====================
+    const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+    function renderQuestion(direction = null) {
+      const qObj = state.questions[state.currentIndex];
+      const userChoice = state.userAnswers[state.currentIndex];
+      const isAnswered = userChoice !== null;
+
+      // Обновляем счетчики и прогресс
+      const total = state.questions.length;
+      const currentHuman = state.currentIndex + 1;
+      document.getElementById('current-q-num').textContent = currentHuman;
+      document.getElementById('nav-grid-label').textContent = `${currentHuman} / ${total}`;
+      document.getElementById('original-number-badge').textContent = `База №${qObj.originalIndex}`;
+
+      const progressPct = (currentHuman / total) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPct}%`;
+
+      // Статус ответа
+      const statusBadge = document.getElementById('answer-status-badge');
+      if (isAnswered) {
+        statusBadge.classList.remove('hidden');
+        if (userChoice === qObj.correctOptionIndex) {
+          statusBadge.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          statusBadge.textContent = '✓ Дұрыс (Правильно)';
+        } else {
+          statusBadge.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          statusBadge.textContent = '✕ Қате (Ошибка)';
+        }
+      } else {
+        statusBadge.classList.add('hidden');
+      }
+
+      // Текст вопроса
+      document.getElementById('question-text').textContent = qObj.question;
+
+      // Варианты ответов
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      qObj.shuffledOptions.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        const themeClass = `opt-theme-${idx % 5}`;
+        let extraClass = '';
+
+        if (isAnswered) {
+          btn.disabled = true;
+          if (idx === qObj.correctOptionIndex) {
+            extraClass = 'opt-correct';
+          } else if (idx === userChoice) {
+            extraClass = 'opt-wrong';
+          } else {
+            extraClass = 'opt-dimmed';
+          }
+        }
+
+        btn.className = `option-btn ${themeClass} ${extraClass} w-full rounded-2xl p-4 sm:p-4.5 text-left flex items-center gap-3.5 text-white`;
+        btn.onclick = () => selectAnswer(idx);
+
+        // Иконка статуса справа при ответе
+        let rightIcon = '';
+        if (isAnswered) {
+          if (idx === qObj.correctOptionIndex) {
+            rightIcon = `<span class="ml-auto shrink-0 w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white font-bold">✓</span>`;
+          } else if (idx === userChoice) {
+            rightIcon = `<span class="ml-auto shrink-0 w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-white font-bold">✕</span>`;
+          }
+        }
+
+        btn.innerHTML = `
+          <span class="w-9 h-9 rounded-xl bg-slate-950/35 border border-white/20 flex items-center justify-center font-display font-extrabold text-sm sm:text-base shrink-0">
+            ${LETTERS[idx] || idx + 1}
+          </span>
+          <span class="font-medium text-sm sm:text-base leading-snug">${optText}</span>
+          ${rightIcon}
+        `;
+        container.appendChild(btn);
+      });
+
+      // Кнопки Назад / Далее
+      document.getElementById('prev-btn').disabled = state.currentIndex === 0;
+      const nextBtnText = document.getElementById('next-btn-text');
+      if (state.currentIndex === total - 1) {
+        nextBtnText.textContent = 'Завершить';
+      } else {
+        nextBtnText.textContent = 'Далее';
+      }
+
+      // Плавная анимация появления карточки при переключении
+      const wrapper = document.getElementById('question-card-wrapper');
+      if (direction) {
+        wrapper.style.transition = 'none';
+        wrapper.style.transform = direction === 'next' ? 'translateX(35px)' : 'translateX(-35px)';
+        wrapper.style.opacity = '0.4';
+        requestAnimationFrame(() => {
+          wrapper.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease';
+          wrapper.style.transform = 'translateX(0)';
+          wrapper.style.opacity = '1';
+        });
+      }
+    }
+
+    function selectAnswer(optionIdx) {
+      if (state.userAnswers[state.currentIndex] !== null) return;
+
+      state.userAnswers[state.currentIndex] = optionIdx;
+      const qObj = state.questions[state.currentIndex];
+      const isCorrect = optionIdx === qObj.correctOptionIndex;
+
+      playTone(isCorrect ? 'correct' : 'wrong');
+      updateLiveStats();
+      renderQuestion();
+    }
+
+    function updateLiveStats() {
+      let correct = 0;
+      let wrong = 0;
+      state.userAnswers.forEach((ans, idx) => {
+        if (ans !== null) {
+          if (ans === state.questions[idx].correctOptionIndex) correct++;
+          else wrong++;
+        }
+      });
+      document.getElementById('live-correct').textContent = correct;
+      document.getElementById('live-wrong').textContent = wrong;
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        playTone('swipe');
+        renderQuestion('next');
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        playTone('swipe');
+        renderQuestion('prev');
+      }
+    }
+
+    // ==================== ПОДДЕРЖКА СВАЙПОВ (TOUCH & MOUSE) ====================
+    (function setupSwipes() {
+      const card = document.getElementById('question-card-wrapper');
+      const hintLeft = document.getElementById('swipe-hint-left');
+      const hintRight = document.getElementById('swipe-hint-right');
+
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let isDragging = false;
+      let isHorizontalSwipe = null;
+
+      const SWIPE_THRESHOLD = 65;
+
+      function onStart(x, y) {
+        startX = x;
+        startY = y;
+        currentX = 0;
+        isDragging = true;
+        isHorizontalSwipe = null;
+        card.style.transition = 'none';
+      }
+
+      function onMove(x, y) {
+        if (!isDragging) return;
+        const dx = x - startX;
+        const dy = y - startY;
+
+        if (isHorizontalSwipe === null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+          isHorizontalSwipe = Math.abs(dx) > Math.abs(dy);
+        }
+
+        if (isHorizontalSwipe) {
+          currentX = dx;
+          // Сопротивление на краях
+          const isEdge = (dx > 0 && state.currentIndex === 0) || (dx < 0 && state.currentIndex === state.questions.length - 1);
+          const dampedX = isEdge ? dx * 0.25 : dx * 0.55;
+          card.style.transform = `translateX(${dampedX}px) rotate(${dampedX * 0.015}deg)`;
+
+          if (dx < -40 && state.currentIndex < state.questions.length - 1) {
+            hintLeft.style.opacity = Math.min(1, (Math.abs(dx) - 40) / 50);
+            hintRight.style.opacity = '0';
+          } else if (dx > 40 && state.currentIndex > 0) {
+            hintRight.style.opacity = Math.min(1, (dx - 40) / 50);
+            hintLeft.style.opacity = '0';
+          } else {
+            hintLeft.style.opacity = '0';
+            hintRight.style.opacity = '0';
+          }
+        }
+      }
+
+      function onEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        hintLeft.style.opacity = '0';
+        hintRight.style.opacity = '0';
+
+        card.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+        card.style.transform = 'translateX(0) rotate(0deg)';
+
+        if (isHorizontalSwipe) {
+          if (currentX < -SWIPE_THRESHOLD && state.currentIndex < state.questions.length - 1) {
+            nextQuestion();
+          } else if (currentX > SWIPE_THRESHOLD && state.currentIndex > 0) {
+            prevQuestion();
+          }
+        }
+      }
+
+      // Touch события (мобильные устройства)
+      card.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      card.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) {
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      card.addEventListener('touchend', onEnd);
+      card.addEventListener('touchcancel', onEnd);
+
+      // Mouse события (свайп мышью на ПК)
+      card.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      // Поддержка стрелок клавиатуры
+      window.addEventListener('keydown', (e) => {
+        if (document.getElementById('quiz-view').classList.contains('hidden')) return;
+        if (e.key === 'ArrowRight') nextQuestion();
+        if (e.key === 'ArrowLeft') prevQuestion();
+      });
+    })();
+
+    // ==================== НАВИГАТОР ПО ВОПРОСАМ ====================
+    function toggleNavigatorModal() {
+      const modal = document.getElementById('navigator-modal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        renderNavigatorGrid();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function renderNavigatorGrid() {
+      const grid = document.getElementById('navigator-grid');
+      grid.innerHTML = '';
+      state.questions.forEach((q, idx) => {
+        const ans = state.userAnswers[idx];
+        let colorClass = 'bg-slate-900 border-blue-500/30 text-blue-200 hover:bg-blue-900/50';
+        if (ans !== null) {
+          colorClass = ans === q.correctOptionIndex
+            ? 'bg-emerald-600/80 border-emerald-400 text-white'
+            : 'bg-rose-600/80 border-rose-400 text-white';
+        }
+        if (idx === state.currentIndex) {
+          colorClass += ' ring-2 ring-sky-400 scale-105';
+        }
+
+        const btn = document.createElement('button');
+        btn.className = `h-10 rounded-xl border font-bold text-xs transition ${colorClass}`;
+        btn.textContent = idx + 1;
+        btn.onclick = () => {
+          state.currentIndex = idx;
+          toggleNavigatorModal();
+          renderQuestion();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    // ==================== ЭКРАН РЕЗУЛЬТАТОВ ====================
+    function finishQuiz() {
+      playTone('finish');
+
+      let correct = 0;
+      let wrong = 0;
+      let skipped = 0;
+      const mistakes = [];
+
+      state.questions.forEach((q, idx) => {
+        const ans = state.userAnswers[idx];
+        if (ans === null) {
+          skipped++;
+        } else if (ans === q.correctOptionIndex) {
+          correct++;
+        } else {
+          wrong++;
+          mistakes.push({
+            num: idx + 1,
+            originalIndex: q.originalIndex,
+            question: q.question,
+            userAnswerText: q.shuffledOptions[ans],
+            correctAnswerText: q.shuffledOptions[q.correctOptionIndex]
+          });
+        }
+      });
+
+      const total = state.questions.length;
+      const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      // Переключаем экраны
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('results-view').classList.remove('hidden');
+
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-wrong').textContent = wrong;
+      document.getElementById('res-skipped').textContent = skipped;
+      document.getElementById('result-percent').textContent = `${percent}%`;
+      document.getElementById('result-subtitle').textContent = `${state.modeTitle} • Отвечено ${correct + wrong} из ${total}`;
+
+      const titleEl = document.getElementById('result-title');
+      if (percent >= 85) titleEl.textContent = 'Превосходный результат!';
+      else if (percent >= 65) titleEl.textContent = 'Хорошая работа!';
+      else if (percent >= 40) titleEl.textContent = 'Неплохо, но можно лучше!';
+      else titleEl.textContent = 'Стоит повторить материал!';
+
+      // Анимация круговой диаграммы
+      const circle = document.getElementById('result-circle');
+      const circumference = 2 * Math.PI * 52; // ~326.72
+      circle.style.strokeDashoffset = circumference;
+      requestAnimationFrame(() => {
+        const offset = circumference - (percent / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
+      });
+
+      // Отрисовка разбора ошибок
+      const mistakesSection = document.getElementById('mistakes-section');
+      const mistakesList = document.getElementById('mistakes-list');
+      document.getElementById('mistakes-count').textContent = mistakes.length;
+
+      if (mistakes.length > 0) {
+        mistakesSection.classList.remove('hidden');
+        mistakesList.innerHTML = mistakes.map(m => `
+          <div class="bg-slate-900/80 border border-blue-500/20 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 text-xs text-blue-300 font-semibold">
+              <span class="px-2 py-0.5 rounded bg-blue-950 border border-blue-400/25">Вопрос #${m.num} (База №${m.originalIndex})</span>
+            </div>
+            <p class="font-bold text-white text-sm sm:text-base">${m.question}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-rose-950/50 border border-rose-500/30 text-rose-200">
+                <span class="block text-[11px] uppercase font-bold text-rose-400 mb-0.5">Ваш ответ:</span>
+                ${m.userAnswerText}
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/30 text-emerald-200">
+                <span class="block text-[11px] uppercase font-bold text-emerald-400 mb-0.5">Правильный ответ:</span>
+                ${m.correctAnswerText}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        mistakesSection.classList.add('hidden');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Запуск при загрузке страницы
+    window.addEventListener('DOMContentLoaded', initHome);
+  </script>
+</body>
+</html>
